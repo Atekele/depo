@@ -15,6 +15,7 @@
             --warning: #e67e22;
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { overscroll-behavior-y: none; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); margin: 0; padding-bottom: 50px; color: var(--dark); }
 
         .navbar { background: var(--primary); padding: 15px; display: flex; justify-content: space-around; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
@@ -660,6 +661,12 @@
         const db = getDatabase(app);
         const auth = getAuth(app);
 
+        const ADMIN_EMAIL = "atekele56@gmail.com";
+        function isAdminUser() {
+            const u = auth.currentUser;
+            return !!(u && u.email && u.email.trim().toLowerCase() === ADMIN_EMAIL);
+        }
+
         function cleanText(str) {
             return String(str || "").replace(/\s+/g, " ").trim();
         }
@@ -1081,6 +1088,17 @@
                     ? `<div><span class="history-note-text"><i class="far fa-sticky-note"></i> ${sale.description}</span></div>`
                     : "";
 
+                const adminActionButtonsHtml = isAdminUser()
+                    ? `<div class="invoice-actions">
+                            <button type="button" class="btn-edit" onclick="window.openEditSaleModal('${sale.key}', event)">
+                                <i class="fas fa-edit"></i> Düzelt
+                            </button>
+                            <button type="button" class="btn-void" onclick="window.deleteFastSale('${sale.key}', event)">
+                                <i class="fas fa-trash-alt"></i> Sil
+                            </button>
+                       </div>`
+                    : "";
+
                 html += `
                     <div class="invoice-group-card ${isExpanded ? 'expanded' : ''}" id="sale-card-${sale.key}">
                         <div class="invoice-header" onclick="window.toggleSaleDetails('${sale.key}', event)">
@@ -1100,14 +1118,7 @@
                                     <span>${(parseFloat(sale.totalAmount) || 0).toLocaleString('tr-TR')} ₺</span>
                                     <i class="fas fa-chevron-down invoice-chevron"></i>
                                 </div>
-                                <div class="invoice-actions">
-                                    <button type="button" class="btn-edit" onclick="window.openEditSaleModal('${sale.key}', event)">
-                                        <i class="fas fa-edit"></i> Düzelt
-                                    </button>
-                                    <button type="button" class="btn-void" onclick="window.deleteFastSale('${sale.key}', event)">
-                                        <i class="fas fa-trash-alt"></i> Sil
-                                    </button>
-                                </div>
+                                ${adminActionButtonsHtml}
                             </div>
                         </div>
                         <div class="invoice-items-body">
@@ -1120,9 +1131,10 @@
             container.innerHTML = html;
         }
 
-        // --- İPTAL / SİL ---
+        // --- İPTAL / SİL (Sadece atekele56@gmail.com yetkili) ---
         window.deleteFastSale = async (saleKey, event) => {
             if (event) event.stopPropagation();
+            if (!isAdminUser()) return alert("Bu işlem için yetkiniz bulunmamaktadır.");
             const target = allFastSales.find(s => s.key === saleKey);
             if (!target) return;
 
@@ -1137,9 +1149,10 @@
             }
         };
 
-        // --- TAM YETKİLİ DÜZENLEME MODALI ---
+        // --- TAM YETKİLİ DÜZENLEME MODALI (Sadece atekele56@gmail.com yetkili) ---
         window.openEditSaleModal = (saleKey, event) => {
             if (event) event.stopPropagation();
+            if (!isAdminUser()) return alert("Bu işlem için yetkiniz bulunmamaktadır.");
             const target = allFastSales.find(s => s.key === saleKey);
             if (!target) return alert("Satış kaydı bulunamadı!");
 
@@ -1347,6 +1360,7 @@
         }
 
         window.saveEditedSale = async () => {
+            if (!isAdminUser()) return alert("Bu işlem için yetkiniz bulunmamaktadır.");
             if (!activeEditSale) return;
             if (activeEditSale.editedItems.length === 0) {
                 return alert("Fişte en az 1 ürün bulunmalıdır! Fişi tamamen silmek için 'Sil' butonunu kullanın.");
