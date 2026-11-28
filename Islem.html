@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>İşlem Merkezi | Yeni Ankara Motor</title>
+    <link rel="manifest" href="manifest.json">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         :root { --primary: #7098e2; --bg: #f4f7f6; --dark: #2c3e50; --success: #27ae60; --danger: #c0392b; --warning: #e67e22; }
@@ -135,15 +136,65 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getDatabase, ref, push, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { getDatabase, ref, push, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
         const firebaseConfig = { apiKey: "AIzaSyBSCuSjLtRxCicBpiYE4zV_CQ6iF23CMos", authDomain: "ceit133-mses.firebaseapp.com", databaseURL: "https://ceit133-mses-default-rtdb.firebaseio.com", projectId: "ceit133-mses", appId: "1:803859950218:web:48b897035bb041d1799b73" };
         const app = initializeApp(firebaseConfig); const db = getDatabase(app); const auth = getAuth(app);
 
-        let currentType = "Satış"; let allCaris = {}; let allProducts = []; let sepet = [];
+        if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }
+        function getCachedTable(t) { try { const r = localStorage.getItem("yam_db_" + t); return r ? JSON.parse(r) : null; } catch(e) { return null; } }
+        function setCachedTable(t, d) { try { localStorage.setItem("yam_db_" + t, JSON.stringify(d || {})); localStorage.setItem("yam_last_sync_ts", String(Date.now())); updateSyncBarUI(); } catch(e) {} }
+        function createMockSnapshot(dataObj) {
+            const safeObj = (dataObj && typeof dataObj === "object") ? dataObj : {};
+            const keys = Object.keys(safeObj);
+            return { exists: () => keys.length > 0, val: () => safeObj, forEach: (cb) => { keys.forEach(k => { if (safeObj[k] !== null && safeObj[k] !== undefined) cb({ key: k, val: () => JSON.parse(JSON.stringify(safeObj[k])) }); }); } };
+        }
+        function onValueWithCache(dbInst, tableName, callback) {
+            const cached = getCachedTable(tableName);
+            if (cached && Object.keys(cached).length > 0) { try { callback(createMockSnapshot(cached)); } catch(e) {} }
+            onValue(ref(dbInst, tableName), (liveSnap) => { setCachedTable(tableName, liveSnap.exists() ? liveSnap.val() : {}); callback(liveSnap); });
+        }
+        async function syncAllTablesNow(dbInst, showAlert = false) {
+            const btn = document.getElementById("yamSyncNowBtn");
+            if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fas fa-sync-alt fa-spin"></i> Güncelleniyor...`; }
+            if (!navigator.onLine) { if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fas fa-sync-alt"></i> Güncelle`; } if (showAlert) alert("İnternet yok. Telefon hafızası kullanılıyor."); updateSyncBarUI(); return; }
+            try {
+                for (const t of ["products", "customers", "deleted_products", "hizli_satislar"]) { try { const s = await get(ref(dbInst, t)); setCachedTable(t, s.exists() ? s.val() : {}); } catch(e) {} }
+                updateSyncBarUI(); if (showAlert) alert("Veriler güncellendi!");
+            } finally { if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fas fa-sync-alt"></i> Güncelle`; } }
+        }
+        function updateSyncBarUI() {
+            const dot = document.getElementById("yamSyncStatusDot"); const txt = document.getElementById("yamSyncStatusText"); const tm = document.getElementById("yamSyncTimeText");
+            if (!dot || !txt || !tm) return;
+            const ts = parseInt(localStorage.getItem("yam_last_sync_ts") || "0");
+            const dStr = ts ? new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : "Yok";
+            dot.style.background = navigator.onLine ? "#22c55e" : "#f59e0b";
+            txt.innerText = navigator.onLine ? "Çevrimiçi" : "Çevrimdışı Hafıza";
+            tm.innerText = `• Son Yedek: ${dStr}`;
+        }
+        function mountOfflineBanner(dbInst) {
+            if (document.getElementById("yamOfflineSyncBar")) return;
+            const bar = document.createElement("div"); bar.id = "yamOfflineSyncBar";
+            bar.style.cssText = "background:#1e293b;color:#f8fafc;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;font-size:11px;gap:8px;";
+            bar.innerHTML = `<div style="display:flex;align-items:center;gap:6px;"><span id="yamSyncStatusDot" style="width:9px;height:9px;border-radius:50%;background:#22c55e;display:inline-block;"></span><strong id="yamSyncStatusText">Çevrimiçi</strong><span id="yamSyncTimeText" style="color:#94a3b8;font-size:10px;"></span></div><button type="button" id="yamSyncNowBtn" style="background:#3b82f6;color:white;border:none;padding:5px 11px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><i class="fas fa-sync-alt"></i> Güncelle</button>`;
+            const hdr = document.querySelector(".navbar") || document.querySelector(".header");
+            if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(bar, hdr.nextSibling);
+            document.getElementById("yamSyncNowBtn").onclick = () => syncAllTablesNow(dbInst, true);
+            window.addEventListener("online", updateSyncBarUI); window.addEventListener("offline", updateSyncBarUI); updateSyncBarUI();
+        }
+        function watchAuthOfflineSafe(authInst, onAuthenticated) {
+            let init = false;
+            onAuthStateChanged(authInst, (user) => {
+                if (user) { try { localStorage.setItem("yam_auth_user", JSON.stringify({ uid: user.uid, email: user.email })); } catch(e) {} if (!init) { init = true; onAuthenticated(user); } }
+                else { const c = localStorage.getItem("yam_auth_user"); if (!navigator.onLine && c) { if (!init) { init = true; onAuthenticated(JSON.parse(c)); } } else window.location.href = "login.html"; }
+            });
+        }
+        mountOfflineBanner(db);
 
-        onAuthStateChanged(auth, (user) => { if (user) { loadData(); } else { window.location.href = "login.html"; } });
+        let currentType = "Satış"; let allCaris = {}; let allProducts = []; let sepet = []; let productTxScore = {};
+
+        watchAuthOfflineSafe(auth, (user) => { loadData(); });
 
         window.selectType = (type, element) => {
             currentType = type;
@@ -180,7 +231,7 @@
         };
 
         function loadData() {
-            onValue(ref(db, 'customers'), (snap) => {
+            onValueWithCache(db, 'customers', (snap) => {
                 const select = document.getElementById('cariSelect'); if(!select) return;
                 const currentSelected = select.value;
                 select.innerHTML = '<option value="">--- Cari Seçin ---</option>';
@@ -194,10 +245,26 @@
                 });
                 if (currentSelected && allCaris[currentSelected]) select.value = currentSelected;
             });
-            onValue(ref(db, 'products'), (snap) => {
+            onValueWithCache(db, 'products', (snap) => {
                 allProducts = [];
                 snap.forEach(child => { let p = child.val(); p.key = child.key; allProducts.push(p); });
             });
+            let fastList = []; let delList = [];
+            function updateTxScores() {
+                productTxScore = {};
+                fastList.forEach(s => {
+                    if (s.status === 0) return;
+                    (Array.isArray(s.items) ? s.items : []).forEach(it => {
+                        if (it.productKey) productTxScore[it.productKey] = (productTxScore[it.productKey] || 0) + (parseInt(it.qty) || 1);
+                    });
+                });
+                delList.forEach(tx => {
+                    if (tx.status === 0) return;
+                    if (tx.productKey) productTxScore[tx.productKey] = (productTxScore[tx.productKey] || 0) + (parseInt(tx.qty) || 1);
+                });
+            }
+            onValueWithCache(db, 'hizli_satislar', sSnap => { fastList = []; if (sSnap.exists()) sSnap.forEach(c => fastList.push(c.val())); updateTxScores(); });
+            onValueWithCache(db, 'deleted_products', dSnap => { delList = []; if (dSnap.exists()) dSnap.forEach(c => delList.push(c.val())); updateTxScores(); });
         }
 
         const searchInp = document.getElementById('searchProductInp');
@@ -221,6 +288,8 @@
                 );
 
                 filtered.sort((a, b) => {
+                    const scoreDiff = (productTxScore[b.key] || 0) - (productTxScore[a.key] || 0);
+                    if (scoreDiff !== 0) return scoreDiff;
                     let modelA = (a.model || "").toLowerCase();
                     let modelB = (b.model || "").toLowerCase();
                     if (modelA < modelB) return -1;
