@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Ciro & Satış Raporu | Yeni Ankara Motor</title>
+    <link rel="manifest" href="manifest.json">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         :root {
@@ -647,7 +648,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { getDatabase, ref, onValue, update, remove, get, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
         const firebaseConfig = {
@@ -660,11 +661,105 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const auth = getAuth(app);
+        let activeUserEmail = "";
+
+        // --- DAHİLİ ÇEVRİMDIŞI HAFIZA VE GÜNCELLEME SİSTEMİ ---
+        if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }
+        function getCachedTable(t) { try { const r = localStorage.getItem("yam_db_" + t); return r ? JSON.parse(r) : null; } catch(e) { return null; } }
+        function setCachedTable(t, d) { try { localStorage.setItem("yam_db_" + t, JSON.stringify(d || {})); localStorage.setItem("yam_last_sync_ts", String(Date.now())); updateSyncBarUI(); } catch(e) {} }
+        function createMockSnapshot(dataObj) {
+            const safeObj = (dataObj && typeof dataObj === "object") ? dataObj : {};
+            const keys = Object.keys(safeObj);
+            return {
+                exists: () => keys.length > 0,
+                val: () => safeObj,
+                forEach: (cb) => { keys.forEach(k => { if (safeObj[k] !== null && safeObj[k] !== undefined) cb({ key: k, val: () => JSON.parse(JSON.stringify(safeObj[k])) }); }); }
+            };
+        }
+        function onValueWithCache(dbInst, tableName, callback) {
+            const cached = getCachedTable(tableName);
+            if (cached && Object.keys(cached).length > 0) { try { callback(createMockSnapshot(cached)); } catch(e) {} }
+            onValue(ref(dbInst, tableName), (liveSnap) => {
+                const val = liveSnap.exists() ? liveSnap.val() : {};
+                setCachedTable(tableName, val);
+                callback(liveSnap);
+            });
+        }
+        function getPendingFastSales() { try { const r = localStorage.getItem("yam_pending_fast_sales"); return r ? JSON.parse(r) : []; } catch(e) { return []; } }
+        async function flushPendingFastSales(dbInst) {
+            if (!navigator.onLine) return 0;
+            const pending = getPendingFastSales();
+            if (!pending.length) return 0;
+            let sent = 0; const rem = [];
+            for (const item of pending) { try { await push(ref(dbInst, "hizli_satislar"), item.saleRecord); sent++; } catch(e) { rem.push(item); } }
+            try { localStorage.setItem("yam_pending_fast_sales", JSON.stringify(rem)); } catch(e) {}
+            updateSyncBarUI();
+            return sent;
+        }
+        async function syncAllTablesNow(dbInst, showAlert = false) {
+            const btn = document.getElementById("yamSyncNowBtn");
+            if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fas fa-sync-alt fa-spin"></i> Güncelleniyor...`; }
+            if (!navigator.onLine) {
+                if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fas fa-sync-alt"></i> Güncelle`; }
+                if (showAlert) alert("İnternet bağlantısı yok. Telefon hafızasındaki veriler kullanılıyor.");
+                updateSyncBarUI(); return;
+            }
+            try {
+                const sent = await flushPendingFastSales(dbInst);
+                for (const t of ["products", "customers", "deleted_products", "hizli_satislar"]) {
+                    try { const s = await get(ref(dbInst, t)); setCachedTable(t, s.exists() ? s.val() : {}); } catch(e) {}
+                }
+                updateSyncBarUI();
+                if (showAlert) alert("Veriler başarıyla güncellendi!" + (sent > 0 ? `\n(${sent} bekleyen satış gönderildi)` : ""));
+            } catch(e) { if (showAlert) alert("Güncelleme hatası: " + e.message); }
+            finally { if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fas fa-sync-alt"></i> Güncelle`; } }
+        }
+        function updateSyncBarUI() {
+            const dot = document.getElementById("yamSyncStatusDot"); const txt = document.getElementById("yamSyncStatusText"); const tm = document.getElementById("yamSyncTimeText");
+            if (!dot || !txt || !tm) return;
+            const ts = parseInt(localStorage.getItem("yam_last_sync_ts") || "0");
+            const dStr = ts ? new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : "Yok";
+            const pCount = getPendingFastSales().length;
+            dot.style.background = navigator.onLine ? "#22c55e" : "#f59e0b";
+            txt.innerText = navigator.onLine ? (pCount > 0 ? `Çevrimiçi (${pCount} Bekleyen)` : "Çevrimiçi") : `Çevrimdışı Hafıza`;
+            tm.innerText = `• Son Yedek: ${dStr}`;
+        }
+        function mountOfflineBanner(dbInst) {
+            if (document.getElementById("yamOfflineSyncBar")) return;
+            const bar = document.createElement("div");
+            bar.id = "yamOfflineSyncBar";
+            bar.style.cssText = "background:#1e293b;color:#f8fafc;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;font-size:11px;gap:8px;";
+            bar.innerHTML = `<div style="display:flex;align-items:center;gap:6px;"><span id="yamSyncStatusDot" style="width:9px;height:9px;border-radius:50%;background:#22c55e;display:inline-block;"></span><strong id="yamSyncStatusText">Çevrimiçi</strong><span id="yamSyncTimeText" style="color:#94a3b8;font-size:10px;"></span></div><button type="button" id="yamSyncNowBtn" style="background:#3b82f6;color:white;border:none;padding:5px 11px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><i class="fas fa-sync-alt"></i> Güncelle</button>`;
+            const hdr = document.querySelector(".navbar") || document.querySelector(".header");
+            if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(bar, hdr.nextSibling);
+            document.getElementById("yamSyncNowBtn").onclick = () => syncAllTablesNow(dbInst, true);
+            window.addEventListener("online", () => { updateSyncBarUI(); syncAllTablesNow(dbInst, false); });
+            window.addEventListener("offline", updateSyncBarUI);
+            updateSyncBarUI();
+            if (navigator.onLine) flushPendingFastSales(dbInst);
+        }
+        function watchAuthOfflineSafe(authInst, onAuthenticated) {
+            let init = false;
+            onAuthStateChanged(authInst, (user) => {
+                if (user) {
+                    try { localStorage.setItem("yam_auth_user", JSON.stringify({ uid: user.uid, email: user.email })); } catch(e) {}
+                    if (!init) { init = true; onAuthenticated(user); }
+                } else {
+                    const c = localStorage.getItem("yam_auth_user");
+                    if (!navigator.onLine && c) { if (!init) { init = true; onAuthenticated(JSON.parse(c)); } }
+                    else window.location.href = "login.html";
+                }
+            });
+        }
+        // --- DAHİLİ ÇEVRİMDIŞI SİSTEM SONU ---
+
+        mountOfflineBanner(db);
 
         const ADMIN_EMAIL = "atekele56@gmail.com";
         function isAdminUser() {
             const u = auth.currentUser;
-            return !!(u && u.email && u.email.trim().toLowerCase() === ADMIN_EMAIL);
+            const email = (u && u.email) ? u.email : activeUserEmail;
+            return !!(email && email.trim().toLowerCase() === ADMIN_EMAIL);
         }
 
         function cleanText(str) {
@@ -689,16 +784,13 @@
 
         document.getElementById('reportDateInp').value = formatDateInputValue(new Date());
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                initCiroApp();
-            } else {
-                window.location.href = "login.html";
-            }
+        watchAuthOfflineSafe(auth, (user) => {
+            if (user && user.email) activeUserEmail = user.email;
+            initCiroApp();
         });
 
         function initCiroApp() {
-            onValue(ref(db, 'products'), (pSnap) => {
+            onValueWithCache(db, 'products', (pSnap) => {
                 allProducts = [];
                 pSnap.forEach(c => {
                     const raw = c.val();
@@ -715,7 +807,7 @@
                 });
             });
 
-            onValue(ref(db, 'hizli_satislar'), (sSnap) => {
+            onValueWithCache(db, 'hizli_satislar', (sSnap) => {
                 allFastSales = [];
                 productSalesCount = {};
                 if (sSnap.exists()) {
