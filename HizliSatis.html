@@ -16,6 +16,7 @@
             --purple: #8e44ad;
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { overscroll-behavior-y: none; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); margin: 0; padding-bottom: 50px; color: var(--dark); }
 
         .navbar { background: var(--primary); padding: 15px; display: flex; justify-content: space-around; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
@@ -219,6 +220,8 @@
             align-items: flex-end;
             justify-content: center;
             backdrop-filter: blur(2px);
+            overscroll-behavior: contain;
+            touch-action: none;
         }
         @media (min-width: 600px) { .wizard-overlay { align-items: center; } }
 
@@ -233,6 +236,7 @@
             overflow: hidden;
             box-shadow: 0 -6px 30px rgba(0,0,0,0.3);
             animation: slideUp 0.2s ease-out;
+            overscroll-behavior: contain;
         }
         @media (min-width: 600px) { .wizard-modal { height: 86vh; border-radius: 18px; } }
         @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -291,10 +295,20 @@
         }
         .wizard-breadcrumb span.active-crumb { color: var(--primary); font-weight: 800; }
 
+        .wizard-search-bar {
+            display: none;
+            background: var(--bg);
+            padding: 12px 15px 4px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
         .wizard-body {
             flex: 1;
             overflow-y: auto;
             padding: 15px;
+            overscroll-behavior-y: contain;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
         }
 
         /* 1. Adım: 6 Büyük Kategori Butonu */
@@ -528,6 +542,10 @@
                 <span class="active-crumb">Kategori</span>
             </div>
 
+            <div class="wizard-search-bar" id="wizardSearchBar">
+                <input type="text" id="wizardModelSearch" class="wizard-search-inp" placeholder="Model adı ara..." autocomplete="off">
+            </div>
+
             <div class="wizard-body" id="wizardBody"></div>
 
             <div class="wizard-footer" id="wizardFooter">
@@ -610,6 +628,9 @@
                         buy_price: parseFloat(raw.buy_price) || 0
                     });
                 });
+                if (document.getElementById('wizardOverlay').style.display === 'flex') {
+                    renderWizardStep();
+                }
             });
 
             // Ürünlerin ne kadar çok işlem gördüğünü hesapla (Sadece Okuma)
@@ -672,16 +693,42 @@
         }
 
         // --- SİHİRBAZ FONKSİYONLARI ---
+        // Mobil WebView'da modal içinde yukarı kaydırırken Pull-to-Refresh (sayfa yenilenmesi) tetiklenmesini engelle
+        const wizardBodyEl = document.getElementById('wizardBody');
+        let touchStartY = 0;
+        wizardBodyEl.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches.length === 1) {
+                touchStartY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+
+        wizardBodyEl.addEventListener('touchmove', (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            const currentY = e.touches[0].clientY;
+            const deltaY = currentY - touchStartY;
+            // En tepedeyken aşağı doğru çekiliyorsa tarayıcının sayfa yenilemesini (pull-to-refresh) engelle
+            if (wizardBodyEl.scrollTop <= 0 && deltaY > 0) {
+                if (e.cancelable) e.preventDefault();
+            }
+        }, { passive: false });
+
+        const searchInpEl = document.getElementById('wizardModelSearch');
+        if (searchInpEl) {
+            searchInpEl.oninput = () => renderModelButtons(searchInpEl.value);
+        }
+
         window.openWizard = () => {
             wizardStep = 1;
             selectedCategory = null;
             selectedModelName = null;
             selectedProductKeys.clear();
+            document.body.style.overflow = "hidden";
             document.getElementById('wizardOverlay').style.display = "flex";
             renderWizardStep();
         };
 
         window.closeWizard = () => {
+            document.body.style.overflow = "";
             document.getElementById('wizardOverlay').style.display = "none";
         };
 
@@ -702,11 +749,15 @@
             const backBtn = document.getElementById('wizardBackBtn');
             const titleEl = document.getElementById('wizardTitle');
             const crumbEl = document.getElementById('wizardBreadcrumb');
+            const searchBarEl = document.getElementById('wizardSearchBar');
             const bodyEl = document.getElementById('wizardBody');
             const footerEl = document.getElementById('wizardFooter');
 
+            bodyEl.scrollTop = 0;
+
             if (wizardStep === 1) {
                 backBtn.style.display = "none";
+                searchBarEl.style.display = "none";
                 footerEl.style.display = "none";
                 titleEl.innerText = "1. Kategori Seçin";
                 crumbEl.innerHTML = `<span class="active-crumb">1. Kategori Seçimi</span>`;
@@ -733,23 +784,20 @@
             }
             else if (wizardStep === 2) {
                 backBtn.style.display = "inline-flex";
+                searchBarEl.style.display = "block";
                 footerEl.style.display = "none";
                 const catObj = CATEGORIES.find(c => c.id === selectedCategory);
                 titleEl.innerText = "2. Model Seçin";
                 crumbEl.innerHTML = `<span>${catObj ? catObj.title : 'Kategori'}</span> <i class="fas fa-angle-right"></i> <span class="active-crumb">2. Model Seçimi</span>`;
 
-                bodyEl.innerHTML = `
-                    <div class="wizard-search-wrap">
-                        <input type="text" id="wizardModelSearch" class="wizard-search-inp" placeholder="Model adı ara..." autocomplete="off">
-                    </div>
-                    <div id="wizardModelList" class="model-grid"></div>
-                `;
-                const searchInp = document.getElementById('wizardModelSearch');
-                searchInp.oninput = () => renderModelButtons(searchInp.value);
+                bodyEl.innerHTML = `<div id="wizardModelList" class="model-grid"></div>`;
+                const sInp = document.getElementById('wizardModelSearch');
+                if (sInp) sInp.value = "";
                 renderModelButtons("");
             }
             else if (wizardStep === 3) {
                 backBtn.style.display = "inline-flex";
+                searchBarEl.style.display = "none";
                 footerEl.style.display = "block";
                 const catObj = CATEGORIES.find(c => c.id === selectedCategory);
                 titleEl.innerText = "3. Renk Seçin";
