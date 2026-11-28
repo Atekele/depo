@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Giriş | Yeni Ankara Motor</title>
+    <link rel="manifest" href="manifest.json">
     <style>
         :root { --primary: #7098e2; --bg: #f4f7f6; --dark: #2c3e50; }
         
@@ -130,7 +131,15 @@
             btn.disabled = true;
 
             signInWithEmailAndPassword(auth, emailVal, passVal)
-                .then(() => {
+                .then((cred) => {
+                    try {
+                        if (cred && cred.user) {
+                            localStorage.setItem("yam_auth_user", JSON.stringify({
+                                uid: cred.user.uid,
+                                email: cred.user.email
+                            }));
+                        }
+                    } catch (e) {}
                     window.location.href = "index.html";
                 })
                 .catch(err => {
