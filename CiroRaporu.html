@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ciro & Satış Raporu | Yeni Ankara Motor</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7098e2;
+            --bg: #f4f7f6;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --danger: #c0392b;
+            --warning: #e67e22;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); margin: 0; padding-bottom: 50px; color: var(--dark); }
+
+        .navbar { background: var(--primary); padding: 15px; display: flex; justify-content: space-around; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+        .navbar a { color: white; text-decoration: none; font-weight: bold; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+        .container { padding: 15px; max-width: 600px; margin: auto; }
+        .header-title { text-align: center; color: var(--dark); margin-bottom: 16px; }
+        .header-title h2 { margin: 0; font-size: 22px; }
+        .header-title p { margin: 4px 0 0; color: #7f8c8d; font-size: 13px; text-transform: uppercase; font-weight: 600; }
+
+        /* Dönem Sekmeleri ve Tarih Seçici Kartı */
+        .filter-card {
+            background: white;
+            padding: 14px;
+            border-radius: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+        }
+        .period-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .period-btn {
+            padding: 11px 4px;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #475569;
+            cursor: pointer;
+            text-align: center;
+            text-transform: uppercase;
+            transition: 0.15s;
+        }
+        .period-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 3px 8px rgba(112, 152, 226, 0.3);
+        }
+
+        .date-nav-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .date-step-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--dark);
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .date-step-btn:active { background: #e2e8f0; }
+        .date-inp {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--dark);
+            text-align: center;
+            outline: none;
+            background: white;
+        }
+        .btn-today {
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: none;
+            background: var(--dark);
+            color: white;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .period-range-label {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 8px;
+        }
+
+        /* Özet Ciro Kartları */
+        .hero-summary {
+            background: linear-gradient(135deg, var(--dark), #1e293b);
+            color: white;
+            padding: 18px 16px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 14px rgba(44, 62, 80, 0.25);
+        }
+        .hero-left span { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 800; letter-spacing: 0.5px; display: block; }
+        .hero-left strong { font-size: 26px; font-weight: 900; color: #4ade80; display: block; margin-top: 3px; }
+        .hero-right { text-align: right; }
+        .hero-qty-pill { background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 800; display: inline-block; }
+        .hero-sub-count { font-size: 11px; color: #cbd5e1; margin-top: 4px; display: block; }
+
+        .payment-breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .pay-stat-card {
+            background: white;
+            padding: 12px 8px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            border: 1px solid #eee;
+            border-bottom: 4px solid #ccc;
+        }
+        .pay-stat-card.stat-nakit { border-bottom-color: var(--success); }
+        .pay-stat-card.stat-kredi { border-bottom-color: var(--primary); }
+        .pay-stat-card.stat-iban { border-bottom-color: var(--warning); }
+        .pay-stat-card span { font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; }
+        .pay-stat-card strong { font-size: 14px; font-weight: 900; color: var(--dark); display: block; margin-top: 4px; }
+
+        .section-heading {
+            font-size: 13px;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* GÖRÜNÜM GEÇİŞ BUTONLARI: FATURA (FİŞLER) vs ÜRÜN ADETLERİ */
+        .view-mode-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: white;
+            padding: 6px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+        }
+        .view-mode-btn {
+            padding: 12px 10px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #64748b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: 0.15s;
+        }
+        .view-mode-btn.active {
+            background: var(--dark);
+            color: white;
+            box-shadow: 0 3px 8px rgba(44, 62, 80, 0.22);
+        }
+
+        /* ÜRÜN ADETLERİ (MODEL BAZLI GRUPLU & AÇILIR/KAPANIR) KARTLARI */
+        .model-qty-group-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+        .model-qty-header {
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            gap: 10px;
+            transition: background 0.15s;
+        }
+        .model-qty-header:hover { background: #f8fafc; }
+        .p-qty-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            flex: 1;
+            min-width: 0;
+        }
+        .rank-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .rank-circle.top-1 { background: #fef3c7; color: #d97706; border: 1px solid #fde68a; }
+        .rank-circle.top-2 { background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; }
+        .rank-circle.top-3 { background: #ffedd5; color: #ea580c; border: 1px solid #fed7aa; }
+        .p-qty-info { flex: 1; min-width: 0; }
+        .p-qty-model { font-size: 15px; font-weight: 800; color: var(--dark); }
+        .p-qty-sub { font-size: 11px; color: #64748b; font-weight: 600; margin-top: 3px; display: flex; align-items: center; gap: 6px; }
+        .p-qty-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+        .sold-count-row { display: flex; align-items: center; gap: 7px; }
+        .sold-count-pill {
+            display: inline-block;
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 900;
+        }
+        .model-qty-chevron { font-size: 12px; color: #94a3b8; transition: transform 0.2s; }
+        .model-qty-group-card.expanded .model-qty-chevron { transform: rotate(180deg); color: var(--primary); }
+        .sold-revenue-sub {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: #475569;
+        }
+        .model-colors-body {
+            display: none;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 8px 14px;
+        }
+        .model-qty-group-card.expanded .model-colors-body {
+            display: block;
+        }
+
+        /* CARİ SAYFASI TARZI GRUPLU & AÇILIR/KAPANIR SATIŞ FİŞİ KARTLARI */
+        .invoice-group-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+        .invoice-header {
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            gap: 8px;
+            transition: background 0.15s;
+        }
+        .invoice-header:hover { background: #f8fafc; }
+        .invoice-header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+            min-width: 0;
+        }
+        .invoice-top-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .pay-type-tag {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+        }
+        .tag-nakit { background: var(--success); }
+        .tag-kredi { background: var(--primary); }
+        .tag-iban { background: var(--warning); }
+
+        .invoice-no {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--dark);
+            font-family: monospace;
+            background: #f1f5f9;
+            padding: 2px 7px;
+            border-radius: 5px;
+        }
+        .invoice-meta {
+            font-size: 11px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .history-note-text {
+            display: inline-block;
+            font-size: 11px;
+            color: #475569;
+            background: #f8fafc;
+            padding: 3px 8px;
+            border-radius: 5px;
+            margin-top: 2px;
+            border-left: 3px solid var(--primary);
+            font-style: italic;
+        }
+
+        .invoice-header-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .invoice-total-price {
+            font-weight: 900;
+            font-size: 15px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .invoice-chevron {
+            font-size: 12px;
+            color: #94a3b8;
+            transition: transform 0.2s;
+        }
+        .invoice-group-card.expanded .invoice-chevron {
+            transform: rotate(180deg);
+            color: var(--primary);
+        }
+        .invoice-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-edit {
+            color: var(--primary);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            padding: 4px 9px;
+            font-weight: bold;
+        }
+        .btn-void {
+            color: var(--danger);
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            padding: 4px 9px;
+            font-weight: bold;
+        }
+
+        .invoice-items-body {
+            display: none;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 8px 14px;
+        }
+        .invoice-group-card.expanded .invoice-items-body {
+            display: block;
+        }
+        .invoice-line-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            font-size: 12px;
+            gap: 8px;
+        }
+        .invoice-line-item:last-child { border-bottom: none; }
+        .line-item-left strong { color: var(--dark); display: block; font-size: 13px; }
+        .line-item-specs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+        .mini-badge { padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 700; }
+        .badge-jant { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+        .badge-kadro { background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; }
+        .badge-color { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+        .badge-qty { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .line-item-right { text-align: right; flex-shrink: 0; }
+        .line-item-calc { font-size: 11px; color: #64748b; }
+        .line-item-subtotal { font-weight: 800; color: var(--dark); font-size: 13px; margin-top: 1px; }
+
+        /* TAM YETKİLİ SATIŞ DÜZENLEME MODALI */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.75);
+            z-index: 3000;
+            align-items: flex-end;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+        }
+        @media (min-width: 600px) { .modal-overlay { align-items: center; } }
+        .modal-sheet {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            max-height: 92vh;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 -4px 25px rgba(0,0,0,0.25);
+            animation: slideUp 0.2s ease-out;
+        }
+        @media (min-width: 600px) { .modal-sheet { border-radius: 16px; max-height: 88vh; } }
+        @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-header { background: var(--dark); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+        .modal-close-btn { background: rgba(255,255,255,0.15); border: none; color: white; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+
+        .modal-body { padding: 15px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+        .modal-info-bar { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; font-size: 12px; color: #475569; }
+
+        .modal-pay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .modal-pay-btn { padding: 10px 4px; border: 1.5px solid #cbd5e1; background: #f8fafc; border-radius: 8px; font-size: 12px; font-weight: 800; color: #475569; cursor: pointer; }
+        .modal-pay-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .modal-search-box { position: relative; }
+        .modal-search-inp { width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; }
+        .modal-search-results {
+            border: 1px solid #cbd5e1;
+            max-height: 210px;
+            overflow-y: auto;
+            display: none;
+            position: absolute;
+            top: 44px; left: 0; width: 100%;
+            z-index: 3500;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+        }
+        .modal-res-item { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .modal-res-item:hover { background: #f8fafc; }
+
+        .modal-item-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+        .modal-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+        .modal-item-title { font-size: 13px; font-weight: 800; color: var(--dark); }
+        .modal-item-remove { background: #fee2e2; color: var(--danger); border: none; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; }
+        .modal-item-controls { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; align-items: end; }
+        .modal-ctrl-group label { display: block; font-size: 10px; font-weight: bold; color: #64748b; margin-bottom: 3px; text-transform: uppercase; }
+        .modal-ctrl-group input { width: 100%; padding: 8px; font-size: 14px; font-weight: bold; text-align: center; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .modal-line-total { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; text-align: right; font-weight: 800; font-size: 13px; }
+
+        .modal-summary-card { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px; font-size: 13px; display: flex; flex-direction: column; gap: 5px; }
+        .summary-line { display: flex; justify-content: space-between; align-items: center; }
+        .summary-line.new-total { font-size: 15px; font-weight: 800; color: var(--dark); border-top: 1px dashed #93c5fd; padding-top: 6px; }
+
+        .modal-footer { padding: 12px 15px; background: white; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; }
+        .btn-cancel-modal { flex: 1; padding: 13px; background: #e2e8f0; color: #334155; border: none; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
+        .btn-save-modal { flex: 2; padding: 13px; background: var(--primary); color: white; border: none; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <a href="index.html">PANEL</a>
+        <a href="HizliSatis.html">KASA SATIŞ</a>
+        <a href="CiroRaporu.html" style="text-decoration: underline;">CİRO RAPORU</a>
+        <a href="StokRaporu.html">STOK</a>
+    </div>
+
+    <div class="container">
+        <div class="header-title">
+            <h2>YENİ ANKARA MOTOR</h2>
+            <p>Ciro & Günlük Satış Raporu</p>
+        </div>
+
+        <!-- DÖNEM SEKMELERİ VE TARİH SEÇİCİ -->
+        <div class="filter-card">
+            <div class="period-tabs">
+                <button type="button" class="period-btn active" id="tab-daily" onclick="window.setPeriod('daily')">Günlük</button>
+                <button type="button" class="period-btn" id="tab-weekly" onclick="window.setPeriod('weekly')">Haftalık</button>
+                <button type="button" class="period-btn" id="tab-monthly" onclick="window.setPeriod('monthly')">Aylık</button>
+                <button type="button" class="period-btn" id="tab-yearly" onclick="window.setPeriod('yearly')">Yıllık</button>
+            </div>
+
+            <div class="date-nav-row">
+                <button type="button" class="date-step-btn" onclick="window.shiftDate(-1)" title="Önceki"><i class="fas fa-chevron-left"></i></button>
+                <input type="date" id="reportDateInp" class="date-inp" onchange="window.calculateAndRenderReport()">
+                <button type="button" class="date-step-btn" onclick="window.shiftDate(1)" title="Sonraki"><i class="fas fa-chevron-right"></i></button>
+                <button type="button" class="btn-today" onclick="window.goToToday()">Bugün</button>
+            </div>
+            <div class="period-range-label" id="periodRangeLabel">-</div>
+        </div>
+
+        <!-- GENEL TOPLAM CİRO VE SATILAN ÜRÜN ADEDİ -->
+        <div class="hero-summary">
+            <div class="hero-left">
+                <span>Genel Toplam Ciro</span>
+                <strong id="sumTotalCiro">0,00 ₺</strong>
+            </div>
+            <div class="hero-right">
+                <span class="hero-qty-pill"><i class="fas fa-bicycle"></i> <span id="sumTotalQty">0</span> Adet Ürün</span>
+                <span class="hero-sub-count" id="sumReceiptCount">0 Satış Fişi</span>
+            </div>
+        </div>
+
+        <!-- ÖDEME TÜRÜNE GÖRE KIRILIM -->
+        <div class="payment-breakdown-grid">
+            <div class="pay-stat-card stat-nakit">
+                <span><i class="fas fa-money-bill-wave" style="color:var(--success);"></i> Nakit</span>
+                <strong id="sumNakit">0 ₺</strong>
+            </div>
+            <div class="pay-stat-card stat-kredi">
+                <span><i class="fas fa-credit-card" style="color:var(--primary);"></i> Kredi Kartı</span>
+                <strong id="sumKredi">0 ₺</strong>
+            </div>
+            <div class="pay-stat-card stat-iban">
+                <span><i class="fas fa-university" style="color:var(--warning);"></i> IBAN</span>
+                <strong id="sumIban">0 ₺</strong>
+            </div>
+        </div>
+
+        <!-- GÖRÜNÜM SEÇİCİ: FATURA (FİŞLER) vs ÜRÜN ADETLERİ -->
+        <div class="view-mode-switcher">
+            <button type="button" class="view-mode-btn active" id="viewBtn-invoices" onclick="window.setReportViewMode('invoices')">
+                <i class="fas fa-file-invoice-dollar"></i> Fatura / Fişler
+            </button>
+            <button type="button" class="view-mode-btn" id="viewBtn-products" onclick="window.setReportViewMode('products')">
+                <i class="fas fa-boxes"></i> Ürün Adetleri
+            </button>
+        </div>
+
+        <!-- SATILANLAR LİSTESİ -->
+        <div class="section-heading">
+            <span id="listSectionTitle"><i class="fas fa-clipboard-list"></i> Satış Fişleri Listesi</span>
+            <a href="HizliSatis.html" style="color:var(--primary); text-decoration:none; font-size:12px;"><i class="fas fa-plus"></i> Yeni Satış</a>
+        </div>
+
+        <div id="salesListContainer">
+            <p style="text-align:center; padding:25px; color:#94a3b8;">Yükleniyor...</p>
+        </div>
+        <div id="productSummaryContainer" style="display:none;"></div>
+    </div>
+
+    <!-- TAM YETKİLİ HIZLI SATIŞ DÜZENLEME MODALI -->
+    <div id="saleEditModal" class="modal-overlay">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Satış Fişini Düzenle</h3>
+                <button type="button" class="modal-close-btn" onclick="window.closeEditSaleModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-info-bar">
+                    <div><strong>Fiş No:</strong> <span id="editReceiptNo">-</span></div>
+                    <div><strong>Tarih:</strong> <span id="editReceiptDate">-</span></div>
+                </div>
+
+                <div>
+                    <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:5px;">Ödeme Türü</label>
+                    <div class="modal-pay-grid">
+                        <button type="button" class="modal-pay-btn" id="editPay-Nakit" onclick="window.setEditPayment('Nakit')">Nakit</button>
+                        <button type="button" class="modal-pay-btn" id="editPay-Kredi Kartı" onclick="window.setEditPayment('Kredi Kartı')">Kredi Kartı</button>
+                        <button type="button" class="modal-pay-btn" id="editPay-IBAN / Havale" onclick="window.setEditPayment('IBAN / Havale')">IBAN / Havale</button>
+                    </div>
+                </div>
+
+                <div class="modal-search-box">
+                    <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:4px;">
+                        <i class="fas fa-plus-circle" style="color:var(--success);"></i> Fişe Yeni Ürün Ekle
+                    </label>
+                    <input type="text" id="editProductSearchInp" class="modal-search-inp" placeholder="Model, Renk, Jant veya Kadro ara..." autocomplete="off">
+                    <div id="editProductResults" class="modal-search-results"></div>
+                </div>
+
+                <div>
+                    <div style="font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:6px;">
+                        <i class="fas fa-list-ul"></i> Satılan Ürün Kalemleri
+                    </div>
+                    <div id="editItemsContainer"></div>
+                </div>
+
+                <div>
+                    <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:4px;">
+                        <i class="far fa-comment-alt"></i> Açıklama / Not
+                    </label>
+                    <textarea id="editSaleNote" rows="2" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:10px; font-family:inherit; font-size:14px;"></textarea>
+                </div>
+
+                <div class="modal-summary-card">
+                    <div class="summary-line">
+                        <span>Eski Fiş Toplamı:</span>
+                        <strong id="editOldTotalLabel">0,00 ₺</strong>
+                    </div>
+                    <div class="summary-line new-total">
+                        <span>Yeni Fiş Toplamı:</span>
+                        <span id="editNewTotalLabel" style="color:var(--primary);">0,00 ₺</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel-modal" onclick="window.closeEditSaleModal()">Vazgeç</button>
+                <button type="button" class="btn-save-modal" id="editSaveBtn" onclick="window.saveEditedSale()">
+                    <i class="fas fa-save"></i> DEĞİŞİKLİKLERİ KAYDET
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBSCuSjLtRxCicBpiYE4zV_CQ6iF23CMos",
+            authDomain: "ceit133-mses.firebaseapp.com",
+            databaseURL: "https://ceit133-mses-default-rtdb.firebaseio.com",
+            projectId: "ceit133-mses",
+            appId: "1:803859950218:web:48b897035bb041d1799b73"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        function cleanText(str) {
+            return String(str || "").replace(/\s+/g, " ").trim();
+        }
+
+        let allFastSales = [];
+        let allProducts = [];
+        let productSalesCount = {}; // productKey -> toplam satılma adedi
+        let activePeriod = "daily"; // daily | weekly | monthly | yearly
+        let activeViewMode = "invoices"; // invoices | products
+        let activeEditSale = null;
+        let expandedSaleKeys = new Set();
+        let expandedModelQtyKeys = new Set();
+
+        function formatDateInputValue(d) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        document.getElementById('reportDateInp').value = formatDateInputValue(new Date());
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                initCiroApp();
+            } else {
+                window.location.href = "login.html";
+            }
+        });
+
+        function initCiroApp() {
+            onValue(ref(db, 'products'), (pSnap) => {
+                allProducts = [];
+                pSnap.forEach(c => {
+                    const raw = c.val();
+                    allProducts.push({
+                        key: c.key,
+                        product_type: cleanText(raw.product_type || "Bisiklet"),
+                        brand: cleanText(raw.brand || ""),
+                        model: cleanText(raw.model || ""),
+                        color: cleanText(raw.color || "-"),
+                        frame: cleanText(raw.frame || "-"),
+                        wheel: cleanText(raw.wheel || "-"),
+                        sell_price: parseFloat(raw.sell_price) || 0
+                    });
+                });
+            });
+
+            onValue(ref(db, 'hizli_satislar'), (sSnap) => {
+                allFastSales = [];
+                productSalesCount = {};
+                if (sSnap.exists()) {
+                    sSnap.forEach(child => {
+                        const val = child.val();
+                        val.key = child.key;
+                        if (val.status !== 0) {
+                            allFastSales.push(val);
+                            const items = Array.isArray(val.items) ? val.items : [];
+                            items.forEach(it => {
+                                const q = parseInt(it.qty) || 1;
+                                if (it.productKey) {
+                                    productSalesCount[it.productKey] = (productSalesCount[it.productKey] || 0) + q;
+                                }
+                            });
+                        }
+                    });
+                }
+                window.calculateAndRenderReport();
+            });
+        }
+
+        window.setPeriod = (period) => {
+            activePeriod = period;
+            expandedSaleKeys.clear();
+            expandedModelQtyKeys.clear();
+            document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`tab-${period}`);
+            if (btn) btn.classList.add('active');
+            window.calculateAndRenderReport();
+        };
+
+        window.toggleModelQtyDetails = (modelId, event) => {
+            if (event) event.stopPropagation();
+            const card = document.getElementById(`model-qty-card-${modelId}`);
+            if (!card) return;
+            if (expandedModelQtyKeys.has(modelId)) {
+                expandedModelQtyKeys.delete(modelId);
+                card.classList.remove('expanded');
+            } else {
+                expandedModelQtyKeys.add(modelId);
+                card.classList.add('expanded');
+            }
+        };
+
+        window.setReportViewMode = (mode) => {
+            activeViewMode = mode;
+            document.getElementById('viewBtn-invoices').classList.toggle('active', mode === 'invoices');
+            document.getElementById('viewBtn-products').classList.toggle('active', mode === 'products');
+
+            const salesContainer = document.getElementById('salesListContainer');
+            const prodContainer = document.getElementById('productSummaryContainer');
+            const titleEl = document.getElementById('listSectionTitle');
+
+            if (mode === 'invoices') {
+                salesContainer.style.display = "block";
+                prodContainer.style.display = "none";
+                titleEl.innerHTML = `<i class="fas fa-clipboard-list"></i> Satış Fişleri Listesi`;
+            } else {
+                salesContainer.style.display = "none";
+                prodContainer.style.display = "block";
+                titleEl.innerHTML = `<i class="fas fa-chart-bar"></i> Satılan Ürün Adetleri Sıralaması`;
+            }
+        };
+
+        window.goToToday = () => {
+            document.getElementById('reportDateInp').value = formatDateInputValue(new Date());
+            window.calculateAndRenderReport();
+        };
+
+        window.shiftDate = (dir) => {
+            const inp = document.getElementById('reportDateInp');
+            const parts = (inp.value || formatDateInputValue(new Date())).split('-');
+            const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+
+            if (activePeriod === 'daily') d.setDate(d.getDate() + dir);
+            else if (activePeriod === 'weekly') d.setDate(d.getDate() + (dir * 7));
+            else if (activePeriod === 'monthly') d.setMonth(d.getMonth() + dir);
+            else if (activePeriod === 'yearly') d.setFullYear(d.getFullYear() + dir);
+
+            inp.value = formatDateInputValue(d);
+            window.calculateAndRenderReport();
+        };
+
+        function getPeriodBounds() {
+            const val = document.getElementById('reportDateInp').value;
+            const parts = val ? val.split('-') : formatDateInputValue(new Date()).split('-');
+            const refDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+
+            let startTs = 0;
+            let endTs = 0;
+            let label = "";
+
+            const trMonths = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+            if (activePeriod === "daily") {
+                const s = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate(), 0, 0, 0, 0);
+                const e = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate(), 23, 59, 59, 999);
+                startTs = s.getTime();
+                endTs = e.getTime();
+                label = `${String(s.getDate()).padStart(2,'0')} ${trMonths[s.getMonth()]} ${s.getFullYear()} (Günlük Açık Liste)`;
+            } else if (activePeriod === "weekly") {
+                const dayOfWeek = (refDate.getDay() + 6) % 7;
+                const s = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate() - dayOfWeek, 0, 0, 0, 0);
+                const e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6, 23, 59, 59, 999);
+                startTs = s.getTime();
+                endTs = e.getTime();
+                label = `${s.getDate()} ${trMonths[s.getMonth()]} - ${e.getDate()} ${trMonths[e.getMonth()]} ${e.getFullYear()} (Haftalık Gruplu)`;
+            } else if (activePeriod === "monthly") {
+                const s = new Date(refDate.getFullYear(), refDate.getMonth(), 1, 0, 0, 0, 0);
+                const e = new Date(refDate.getFullYear(), refDate.getMonth() + 1, 0, 23, 59, 59, 999);
+                startTs = s.getTime();
+                endTs = e.getTime();
+                label = `${trMonths[s.getMonth()]} ${s.getFullYear()} (Aylık Gruplu)`;
+            } else if (activePeriod === "yearly") {
+                const s = new Date(refDate.getFullYear(), 0, 1, 0, 0, 0, 0);
+                const e = new Date(refDate.getFullYear(), 11, 31, 23, 59, 59, 999);
+                startTs = s.getTime();
+                endTs = e.getTime();
+                label = `${s.getFullYear()} Yılı (Yıllık Gruplu)`;
+            }
+
+            return { startTs, endTs, label };
+        }
+
+        window.calculateAndRenderReport = () => {
+            const { startTs, endTs, label } = getPeriodBounds();
+            document.getElementById('periodRangeLabel').innerText = label;
+
+            const periodSales = allFastSales.filter(s => {
+                const t = parseInt(s.date) || 0;
+                return t >= startTs && t <= endTs;
+            });
+
+            periodSales.sort((a, b) => (b.date || 0) - (a.date || 0));
+
+            let totalCiro = 0;
+            let totalQty = 0;
+            let nakitSum = 0;
+            let krediSum = 0;
+            let ibanSum = 0;
+
+            periodSales.forEach(s => {
+                const amt = parseFloat(s.totalAmount) || 0;
+                const items = Array.isArray(s.items) ? s.items : [];
+                let sQty = 0;
+                items.forEach(it => { sQty += (parseInt(it.qty) || 1); });
+
+                totalCiro += amt;
+                totalQty += sQty;
+
+                const pType = s.paymentType || "Nakit";
+                if (pType === "Nakit") nakitSum += amt;
+                else if (pType === "Kredi Kartı") krediSum += amt;
+                else ibanSum += amt;
+            });
+
+            document.getElementById('sumTotalCiro').innerText = `${totalCiro.toLocaleString('tr-TR')} ₺`;
+            document.getElementById('sumTotalQty').innerText = totalQty;
+            document.getElementById('sumReceiptCount').innerText = `${periodSales.length} Satış Fişi`;
+            document.getElementById('sumNakit').innerText = `${nakitSum.toLocaleString('tr-TR')} ₺`;
+            document.getElementById('sumKredi').innerText = `${krediSum.toLocaleString('tr-TR')} ₺`;
+            document.getElementById('sumIban').innerText = `${ibanSum.toLocaleString('tr-TR')} ₺`;
+
+            // Günlük görünümde fişler varsayılan olarak açık (ertesi gün depodan mal çekmek için),
+            // Haftalık / Aylık / Yıllık görünümlerde ise Cari sayfasındaki gibi kapalı (tıklayınca açılır) başlar!
+            if (activePeriod === "daily") {
+                periodSales.forEach(s => expandedSaleKeys.add(s.key));
+            }
+
+            renderSalesCards(periodSales);
+            renderProductQuantities(periodSales);
+        };
+
+        function renderProductQuantities(sales) {
+            const container = document.getElementById('productSummaryContainer');
+            if (!container) return;
+
+            if (sales.length === 0) {
+                container.innerHTML = `<div style="background:white; border-radius:16px; padding:28px 15px; text-align:center; color:#94a3b8; border:1px solid #eee;">Seçilen dönemde satılan ürün bulunmuyor.</div>`;
+                return;
+            }
+
+            // 1. Önce MODEL bazında grupla, her modelin altında da RENK / VARYANT bazında grupla
+            const modelsMap = new Map();
+
+            sales.forEach(sale => {
+                const items = Array.isArray(sale.items) ? sale.items : [];
+                items.forEach(it => {
+                    const modelClean = cleanText(it.model || "Bilinmeyen Ürün");
+                    const normModelKey = modelClean.toLocaleLowerCase('tr-TR');
+                    const colorClean = cleanText(it.color || "Standart Renk");
+                    const wheelClean = cleanText(it.wheel || "-");
+                    const frameClean = cleanText(it.frame || "-");
+
+                    const qty = parseInt(it.qty) || 1;
+                    const unitPrice = parseFloat(it.unitPrice) || 0;
+                    const lineTotal = parseFloat(it.price) || (qty * unitPrice);
+
+                    if (!modelsMap.has(normModelKey)) {
+                        modelsMap.set(normModelKey, {
+                            id: normModelKey.replace(/[^a-z0-9ğüşıöç]/gi, '_'),
+                            model: modelClean,
+                            totalQty: 0,
+                            totalRevenue: 0,
+                            variantsMap: new Map()
+                        });
+                    }
+
+                    const modelGroup = modelsMap.get(normModelKey);
+                    modelGroup.totalQty += qty;
+                    modelGroup.totalRevenue += lineTotal;
+
+                    const variantKey = `${colorClean.toLocaleLowerCase('tr-TR')}|${wheelClean}|${frameClean}`;
+                    if (!modelGroup.variantsMap.has(variantKey)) {
+                        modelGroup.variantsMap.set(variantKey, {
+                            color: colorClean,
+                            wheel: wheelClean,
+                            frame: frameClean,
+                            qty: 0,
+                            revenue: 0
+                        });
+                    }
+                    const vEntry = modelGroup.variantsMap.get(variantKey);
+                    vEntry.qty += qty;
+                    vEntry.revenue += lineTotal;
+                });
+            });
+
+            const modelList = Array.from(modelsMap.values());
+            // Modelleri toplam satılan adede göre çoktan aza sırala
+            modelList.sort((a, b) => {
+                if (b.totalQty !== a.totalQty) return b.totalQty - a.totalQty;
+                if (b.totalRevenue !== a.totalRevenue) return b.totalRevenue - a.totalRevenue;
+                return a.model.localeCompare(b.model, 'tr', { numeric: true });
+            });
+
+            let html = "";
+            modelList.forEach((m, idx) => {
+                const rank = idx + 1;
+                const rankClass = rank === 1 ? "top-1" : (rank === 2 ? "top-2" : (rank === 3 ? "top-3" : ""));
+                const isExpanded = expandedModelQtyKeys.has(m.id);
+
+                const variants = Array.from(m.variantsMap.values());
+                // Modelin içindeki renkleri de en çok satılandan en aza sırala
+                variants.sort((a, b) => {
+                    if (b.qty !== a.qty) return b.qty - a.qty;
+                    return a.color.localeCompare(b.color, 'tr');
+                });
+
+                let variantsHtml = "";
+                variants.forEach(v => {
+                    const jantText = (v.wheel && v.wheel !== "-") ? `${v.wheel}" Jant` : "";
+                    const kadroText = (v.frame && v.frame !== "-") ? `${v.frame} Kadro` : "";
+
+                    variantsHtml += `
+                        <div class="invoice-line-item">
+                            <div class="line-item-left">
+                                <strong><i class="fas fa-palette" style="color:var(--primary); font-size:11px;"></i> ${v.color}</strong>
+                                <div class="line-item-specs">
+                                    ${jantText ? `<span class="mini-badge badge-jant">${jantText}</span>` : ''}
+                                    ${kadroText ? `<span class="mini-badge badge-kadro">${kadroText}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="line-item-right">
+                                <span class="mini-badge badge-qty" style="font-size:12px; padding:3px 9px;">${v.qty} Adet</span>
+                                <div class="line-item-subtotal" style="margin-top:3px;">${v.revenue.toLocaleString('tr-TR')} ₺</div>
+                            </div>
+                        </div>`;
+                });
+
+                html += `
+                    <div class="model-qty-group-card ${isExpanded ? 'expanded' : ''}" id="model-qty-card-${m.id}">
+                        <div class="model-qty-header" onclick="window.toggleModelQtyDetails('${m.id}', event)">
+                            <div class="p-qty-left">
+                                <div class="rank-circle ${rankClass}">#${rank}</div>
+                                <div class="p-qty-info">
+                                    <div class="p-qty-model">${m.model}</div>
+                                    <div class="p-qty-sub">
+                                        <span><i class="fas fa-swatchbook"></i> ${variants.length} Farklı Renk/Varyant</span>
+                                        <span>• Detay için dokunun</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-qty-right">
+                                <div class="sold-count-row">
+                                    <span class="sold-count-pill">${m.totalQty} Adet</span>
+                                    <i class="fas fa-chevron-down model-qty-chevron"></i>
+                                </div>
+                                <span class="sold-revenue-sub">${m.totalRevenue.toLocaleString('tr-TR')} ₺</span>
+                            </div>
+                        </div>
+                        <div class="model-colors-body">
+                            <div style="font-size:10px; font-weight:bold; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Satılan Renk & Kadro Dağılımı:</div>
+                            ${variantsHtml}
+                        </div>
+                    </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function getPaymentTagClass(pType) {
+            if (pType === "Nakit") return "tag-nakit";
+            if (pType === "Kredi Kartı") return "tag-kredi";
+            return "tag-iban";
+        }
+
+        window.toggleSaleDetails = (saleKey, event) => {
+            if (event) event.stopPropagation();
+            const card = document.getElementById(`sale-card-${saleKey}`);
+            if (!card) return;
+            if (expandedSaleKeys.has(saleKey)) {
+                expandedSaleKeys.delete(saleKey);
+                card.classList.remove('expanded');
+            } else {
+                expandedSaleKeys.add(saleKey);
+                card.classList.add('expanded');
+            }
+        };
+
+        function renderSalesCards(sales) {
+            const container = document.getElementById('salesListContainer');
+            if (sales.length === 0) {
+                container.innerHTML = `<div style="background:white; border-radius:16px; padding:28px 15px; text-align:center; color:#94a3b8; border:1px solid #eee;">Seçilen dönemde kayıtlı hızlı satış bulunmuyor.</div>`;
+                return;
+            }
+
+            let html = "";
+            sales.forEach(sale => {
+                const d = new Date(sale.date || Date.now());
+                const dateTimeStr = `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+                const pType = sale.paymentType || "Nakit";
+                const tagClass = getPaymentTagClass(pType);
+                const items = Array.isArray(sale.items) ? sale.items : [];
+                const isExpanded = expandedSaleKeys.has(sale.key);
+
+                let totalItemQty = 0;
+                let linesHtml = "";
+                items.forEach(it => {
+                    const modelClean = cleanText(it.model || "");
+                    const colorClean = cleanText(it.color || "-");
+                    const jantText = (it.wheel && it.wheel !== "-") ? `${it.wheel}" Jant` : "";
+                    const kadroText = (it.frame && it.frame !== "-") ? `${it.frame} Kadro` : "";
+                    const qty = parseInt(it.qty) || 1;
+                    totalItemQty += qty;
+                    const unitPrice = parseFloat(it.unitPrice) || 0;
+                    const lineTotal = parseFloat(it.price) || (qty * unitPrice);
+
+                    linesHtml += `
+                        <div class="invoice-line-item">
+                            <div class="line-item-left">
+                                <strong>${modelClean}</strong>
+                                <div class="line-item-specs">
+                                    <span class="mini-badge badge-color">${colorClean}</span>
+                                    <span class="mini-badge badge-qty">${qty} Adet</span>
+                                    ${jantText ? `<span class="mini-badge badge-jant">${jantText}</span>` : ''}
+                                    ${kadroText ? `<span class="mini-badge badge-kadro">${kadroText}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="line-item-right">
+                                <div class="line-item-calc">${qty} Adet x ${unitPrice.toLocaleString('tr-TR')} ₺</div>
+                                <div class="line-item-subtotal">${lineTotal.toLocaleString('tr-TR')} ₺</div>
+                            </div>
+                        </div>`;
+                });
+
+                const summaryCountText = `${items.length} Kalem (${totalItemQty} Adet Ürün)`;
+                const noteHtml = (sale.description && sale.description !== "")
+                    ? `<div><span class="history-note-text"><i class="far fa-sticky-note"></i> ${sale.description}</span></div>`
+                    : "";
+
+                html += `
+                    <div class="invoice-group-card ${isExpanded ? 'expanded' : ''}" id="sale-card-${sale.key}">
+                        <div class="invoice-header" onclick="window.toggleSaleDetails('${sale.key}', event)">
+                            <div class="invoice-header-left">
+                                <div class="invoice-top-line">
+                                    <span class="pay-type-tag ${tagClass}">${pType}</span>
+                                    <span class="invoice-no"><i class="fas fa-receipt"></i> #${sale.receiptId || sale.key.slice(-6).toUpperCase()}</span>
+                                </div>
+                                <div class="invoice-meta">
+                                    <span><i class="far fa-calendar-alt"></i> ${dateTimeStr}</span>
+                                    <span>• <b>${summaryCountText}</b></span>
+                                </div>
+                                ${noteHtml}
+                            </div>
+                            <div class="invoice-header-right">
+                                <div class="invoice-total-price">
+                                    <span>${(parseFloat(sale.totalAmount) || 0).toLocaleString('tr-TR')} ₺</span>
+                                    <i class="fas fa-chevron-down invoice-chevron"></i>
+                                </div>
+                                <div class="invoice-actions">
+                                    <button type="button" class="btn-edit" onclick="window.openEditSaleModal('${sale.key}', event)">
+                                        <i class="fas fa-edit"></i> Düzelt
+                                    </button>
+                                    <button type="button" class="btn-void" onclick="window.deleteFastSale('${sale.key}', event)">
+                                        <i class="fas fa-trash-alt"></i> Sil
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="invoice-items-body">
+                            <div style="font-size:10px; font-weight:bold; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Satılan Ürün Kalemleri:</div>
+                            ${linesHtml}
+                        </div>
+                    </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // --- İPTAL / SİL ---
+        window.deleteFastSale = async (saleKey, event) => {
+            if (event) event.stopPropagation();
+            const target = allFastSales.find(s => s.key === saleKey);
+            if (!target) return;
+
+            if (!confirm(`#${target.receiptId || saleKey} numaralı (${(parseFloat(target.totalAmount)||0).toLocaleString('tr-TR')} ₺) hızlı satış kaydını iptal etmek / silmek istediğinize emin misiniz?`)) {
+                return;
+            }
+
+            try {
+                await remove(ref(db, `hizli_satislar/${saleKey}`));
+            } catch (err) {
+                alert("Silme hatası: " + err.message);
+            }
+        };
+
+        // --- TAM YETKİLİ DÜZENLEME MODALI ---
+        window.openEditSaleModal = (saleKey, event) => {
+            if (event) event.stopPropagation();
+            const target = allFastSales.find(s => s.key === saleKey);
+            if (!target) return alert("Satış kaydı bulunamadı!");
+
+            const clonedItems = (Array.isArray(target.items) ? target.items : []).map(it => ({
+                productKey: it.productKey || "",
+                product_type: cleanText(it.product_type || "Bisiklet"),
+                brand: cleanText(it.brand || ""),
+                model: cleanText(it.model || ""),
+                color: cleanText(it.color || "-"),
+                frame: cleanText(it.frame || "-"),
+                wheel: cleanText(it.wheel || "-"),
+                qty: parseInt(it.qty) || 1,
+                unitPrice: parseFloat(it.unitPrice) || 0,
+                price: parseFloat(it.price) || 0
+            }));
+
+            activeEditSale = {
+                key: target.key,
+                receiptId: target.receiptId || target.key.slice(-6).toUpperCase(),
+                date: target.date || Date.now(),
+                paymentType: target.paymentType || "Nakit",
+                oldTotal: parseFloat(target.totalAmount) || 0,
+                editedItems: clonedItems
+            };
+
+            const d = new Date(activeEditSale.date);
+            document.getElementById('editReceiptNo').innerText = `#${activeEditSale.receiptId}`;
+            document.getElementById('editReceiptDate').innerText = d.toLocaleString('tr-TR');
+            document.getElementById('editSaleNote').value = target.description || "";
+            document.getElementById('editOldTotalLabel').innerText = `${activeEditSale.oldTotal.toLocaleString('tr-TR')} ₺`;
+            document.getElementById('editProductSearchInp').value = "";
+            document.getElementById('editProductResults').style.display = "none";
+
+            window.setEditPayment(activeEditSale.paymentType);
+            renderEditModalItems();
+            document.getElementById('saleEditModal').style.display = "flex";
+        };
+
+        window.closeEditSaleModal = () => {
+            document.getElementById('saleEditModal').style.display = "none";
+            activeEditSale = null;
+        };
+
+        window.setEditPayment = (pType) => {
+            if (!activeEditSale) return;
+            activeEditSale.paymentType = pType;
+            document.querySelectorAll('.modal-pay-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`editPay-${pType}`);
+            if (btn) btn.classList.add('active');
+        };
+
+        function renderEditModalItems() {
+            const container = document.getElementById('editItemsContainer');
+            if (!container || !activeEditSale) return;
+
+            if (activeEditSale.editedItems.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:14px; background:#fff5f5; border:1px dashed #fca5a5; border-radius:8px; color:var(--danger); font-size:12px;">Fişte hiç ürün kalmadı. Yukarıdan ürün ekleyebilirsiniz.</div>`;
+                updateEditModalSummary();
+                return;
+            }
+
+            let html = "";
+            activeEditSale.editedItems.forEach((item, idx) => {
+                const sub = item.qty * item.unitPrice;
+                const jantText = (item.wheel && item.wheel !== "-") ? `${item.wheel}" Jant` : "";
+                const kadroText = (item.frame && item.frame !== "-") ? `${item.frame} Kadro` : "";
+
+                html += `
+                    <div class="modal-item-card">
+                        <div class="modal-item-top">
+                            <div>
+                                <div class="modal-item-title">${item.model}</div>
+                                <div style="font-size:12px; color:#475569; margin-top:2px;">${item.color}</div>
+                                <div class="line-item-specs" style="margin-top:4px;">
+                                    ${jantText ? `<span class="mini-badge badge-jant">${jantText}</span>` : ''}
+                                    ${kadroText ? `<span class="mini-badge badge-kadro">${kadroText}</span>` : ''}
+                                </div>
+                            </div>
+                            <button type="button" class="modal-item-remove" onclick="window.removeEditItem(${idx})">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                        <div class="modal-item-controls">
+                            <div class="modal-ctrl-group">
+                                <label>Adet</label>
+                                <input type="number" min="1" value="${item.qty}" oninput="window.updateEditItemQty(${idx}, this.value)">
+                            </div>
+                            <div class="modal-ctrl-group">
+                                <label>Birim Fiyat (₺)</label>
+                                <input type="number" step="0.01" min="0" value="${item.unitPrice}" oninput="window.updateEditItemPrice(${idx}, this.value)">
+                            </div>
+                            <div class="modal-ctrl-group">
+                                <label>Satır Toplamı</label>
+                                <div class="modal-line-total" id="edit-line-total-${idx}">${sub.toLocaleString('tr-TR')} ₺</div>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+
+            container.innerHTML = html;
+            updateEditModalSummary();
+        }
+
+        window.updateEditItemQty = (idx, val) => {
+            if (!activeEditSale || !activeEditSale.editedItems[idx]) return;
+            const q = Math.max(1, parseInt(val) || 1);
+            activeEditSale.editedItems[idx].qty = q;
+            activeEditSale.editedItems[idx].price = q * activeEditSale.editedItems[idx].unitPrice;
+            const el = document.getElementById(`edit-line-total-${idx}`);
+            if (el) el.innerText = `${activeEditSale.editedItems[idx].price.toLocaleString('tr-TR')} ₺`;
+            updateEditModalSummary();
+        };
+
+        window.updateEditItemPrice = (idx, val) => {
+            if (!activeEditSale || !activeEditSale.editedItems[idx]) return;
+            const p = Math.max(0, parseFloat(val) || 0);
+            activeEditSale.editedItems[idx].unitPrice = p;
+            activeEditSale.editedItems[idx].price = activeEditSale.editedItems[idx].qty * p;
+            const el = document.getElementById(`edit-line-total-${idx}`);
+            if (el) el.innerText = `${activeEditSale.editedItems[idx].price.toLocaleString('tr-TR')} ₺`;
+            updateEditModalSummary();
+        };
+
+        window.removeEditItem = (idx) => {
+            if (!activeEditSale) return;
+            activeEditSale.editedItems.splice(idx, 1);
+            renderEditModalItems();
+        };
+
+        function updateEditModalSummary() {
+            if (!activeEditSale) return;
+            let newTotal = 0;
+            activeEditSale.editedItems.forEach(it => {
+                newTotal += (it.qty * it.unitPrice);
+            });
+            document.getElementById('editNewTotalLabel').innerText = `${newTotal.toLocaleString('tr-TR')} ₺`;
+        }
+
+        // Düzenleme modalı içinde yeni ürün arama (En çok işlem görenler en üstte)
+        const editSearchInp = document.getElementById('editProductSearchInp');
+        const editResultsDiv = document.getElementById('editProductResults');
+
+        if (editSearchInp) {
+            editSearchInp.oninput = () => {
+                if (!activeEditSale) return;
+                const q = cleanText(editSearchInp.value).toLowerCase();
+                editResultsDiv.innerHTML = "";
+                if (q.length < 1) {
+                    editResultsDiv.style.display = "none";
+                    return;
+                }
+
+                const filtered = allProducts.filter(p =>
+                    (`${p.brand} ${p.model} ${p.color} ${p.frame} ${p.wheel}`).toLowerCase().includes(q)
+                );
+
+                // En çok işlem gören ürünler en üstte
+                filtered.sort((a, b) => {
+                    const countDiff = (productSalesCount[b.key] || 0) - (productSalesCount[a.key] || 0);
+                    if (countDiff !== 0) return countDiff;
+                    return (a.model || "").localeCompare(b.model || "", 'tr', { numeric: true });
+                });
+
+                filtered.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = "modal-res-item";
+                    const jantVal = (p.wheel && p.wheel !== "-") ? `${p.wheel}"` : "-";
+                    const kadroVal = (p.frame && p.frame !== "-") ? p.frame : "-";
+                    const sCount = productSalesCount[p.key] || 0;
+                    div.innerHTML = `
+                        <div>
+                            <div style="font-weight:800; font-size:13px; color:var(--dark);">${p.model} ${sCount > 0 ? `<span style="color:#e67e22; font-size:11px;">(${sCount} Satış)</span>` : ''}</div>
+                            <div style="font-size:11px; color:#64748b;">${p.color} | Jant: <b>${jantVal}</b> | Kadro: <b>${kadroVal}</b></div>
+                        </div>
+                        <div style="font-weight:800; font-size:12px; color:var(--primary);">${(p.sell_price || 0).toLocaleString('tr-TR')} ₺</div>
+                    `;
+                    div.onclick = () => {
+                        const existing = activeEditSale.editedItems.find(it => it.productKey === p.key);
+                        if (existing) {
+                            existing.qty += 1;
+                            existing.price = existing.qty * existing.unitPrice;
+                        } else {
+                            activeEditSale.editedItems.push({
+                                productKey: p.key,
+                                product_type: p.product_type || "Bisiklet",
+                                brand: p.brand || "",
+                                model: p.model || "",
+                                color: p.color || "-",
+                                frame: p.frame || "-",
+                                wheel: p.wheel || "-",
+                                qty: 1,
+                                unitPrice: p.sell_price || 0,
+                                price: p.sell_price || 0
+                            });
+                        }
+                        editResultsDiv.style.display = "none";
+                        editSearchInp.value = "";
+                        renderEditModalItems();
+                    };
+                    editResultsDiv.appendChild(div);
+                });
+
+                editResultsDiv.style.display = filtered.length ? "block" : "none";
+            };
+        }
+
+        window.saveEditedSale = async () => {
+            if (!activeEditSale) return;
+            if (activeEditSale.editedItems.length === 0) {
+                return alert("Fişte en az 1 ürün bulunmalıdır! Fişi tamamen silmek için 'Sil' butonunu kullanın.");
+            }
+
+            let newTotalAmount = 0;
+            let newTotalQty = 0;
+            const updatedItems = activeEditSale.editedItems.map(it => {
+                const lineTotal = it.qty * it.unitPrice;
+                newTotalAmount += lineTotal;
+                newTotalQty += it.qty;
+                return {
+                    ...it,
+                    price: lineTotal
+                };
+            });
+
+            const newNote = document.getElementById('editSaleNote').value.trim();
+            const saveBtn = document.getElementById('editSaveBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> KAYDEDİLİYOR...`;
+
+            try {
+                await update(ref(db, `hizli_satislar/${activeEditSale.key}`), {
+                    paymentType: activeEditSale.paymentType,
+                    items: updatedItems,
+                    totalAmount: newTotalAmount,
+                    totalQty: newTotalQty,
+                    description: newNote,
+                    updatedAt: Date.now()
+                });
+
+                expandedSaleKeys.add(activeEditSale.key);
+                window.closeEditSaleModal();
+                alert("Hızlı satış fişi başarıyla güncellendi!");
+            } catch (err) {
+                alert("Güncelleme hatası: " + err.message);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = `<i class="fas fa-save"></i> DEĞİŞİKLİKLERİ KAYDET`;
+            }
+        };
+    </script>
+</body>
+</html>

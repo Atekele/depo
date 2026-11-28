@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hızlı Satış (Kasa) | Yeni Ankara Motor</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7098e2;
+            --bg: #f4f7f6;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --danger: #c0392b;
+            --warning: #e67e22;
+            --purple: #8e44ad;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); margin: 0; padding-bottom: 50px; color: var(--dark); }
+
+        .navbar { background: var(--primary); padding: 15px; display: flex; justify-content: space-around; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+        .navbar a { color: white; text-decoration: none; font-weight: bold; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+        .container { padding: 15px; max-width: 600px; margin: auto; }
+        .header-title { text-align: center; color: var(--dark); margin-bottom: 16px; }
+        .header-title h2 { margin: 0; font-size: 22px; }
+        .header-title p { margin: 4px 0 0; color: #7f8c8d; font-size: 13px; text-transform: uppercase; font-weight: 600; }
+
+        .card { background: white; padding: 16px; border-radius: 16px; margin-bottom: 15px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border: 1px solid #eee; }
+        .card-title { font-size: 14px; font-weight: 800; color: var(--dark); margin-bottom: 12px; text-transform: uppercase; border-bottom: 1px solid #eee; padding-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+
+        /* Büyük Hızlı Ürün Ekle Butonu */
+        .btn-open-wizard {
+            width: 100%;
+            padding: 20px 16px;
+            background: linear-gradient(135deg, var(--primary), #4a77d4);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 6px 16px rgba(112, 152, 226, 0.35);
+            margin-bottom: 16px;
+            transition: transform 0.15s;
+            text-transform: uppercase;
+        }
+        .btn-open-wizard:active { transform: scale(0.97); }
+        .btn-open-wizard i { font-size: 22px; }
+
+        /* Sepet / Satış Listesi */
+        .cart-empty { text-align: center; padding: 28px 15px; color: #94a3b8; font-size: 14px; font-weight: 500; }
+        .cart-empty i { font-size: 36px; display: block; margin-bottom: 10px; color: #cbd5e1; }
+
+        .cart-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .cart-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .cart-item-title { font-size: 15px; font-weight: 800; color: var(--dark); line-height: 1.3; }
+        .cart-item-color { font-size: 13px; color: #475569; font-weight: 600; margin-top: 2px; }
+        .cart-item-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+        .mini-badge { padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+        .badge-jant { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+        .badge-kadro { background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; }
+        .badge-cat { background: #fef3c7; color: #d97706; border: 1px solid #fde68a; }
+
+        .btn-remove-item {
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .qty-stepper { display: flex; align-items: center; gap: 8px; }
+        .qty-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--dark);
+            font-size: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qty-btn:active { background: #e2e8f0; }
+        .qty-val { font-size: 17px; font-weight: 800; min-width: 28px; text-align: center; }
+
+        .price-input-wrap { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; }
+        .price-input-wrap label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        .price-inp {
+            width: 115px;
+            padding: 10px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 800;
+            text-align: right;
+            color: var(--dark);
+            outline: none;
+        }
+        .price-inp:focus { border-color: var(--primary); }
+
+        /* Ödeme Türü Seçici (3 Büyük Buton) */
+        .payment-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .pay-btn {
+            padding: 15px 6px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #475569;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: 0.15s;
+        }
+        .pay-btn i { font-size: 20px; }
+        .pay-btn.active-nakit { background: var(--success); color: white; border-color: var(--success); box-shadow: 0 4px 10px rgba(39, 174, 96, 0.25); }
+        .pay-btn.active-kredi { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 10px rgba(112, 152, 226, 0.25); }
+        .pay-btn.active-iban { background: var(--warning); color: white; border-color: var(--warning); box-shadow: 0 4px 10px rgba(230, 126, 34, 0.25); }
+
+        textarea.note-area {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 68px;
+            outline: none;
+        }
+        textarea.note-area:focus { border-color: var(--primary); }
+
+        .total-banner {
+            margin-top: 15px;
+            padding: 14px 16px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .total-banner span { font-size: 13px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+        .total-banner strong { font-size: 22px; font-weight: 900; color: var(--success); }
+
+        .btn-save-sale {
+            width: 100%;
+            padding: 18px;
+            margin-top: 14px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+            text-transform: uppercase;
+        }
+        .btn-save-sale:active { transform: scale(0.98); }
+
+        /* TAM EKRAN 3 ADIMLI SEÇİM SİHİRBAZI (MODAL / WIZARD) */
+        .wizard-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.75);
+            z-index: 3000;
+            align-items: flex-end;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+        }
+        @media (min-width: 600px) { .wizard-overlay { align-items: center; } }
+
+        .wizard-modal {
+            background: var(--bg);
+            width: 100%;
+            max-width: 600px;
+            height: 94vh;
+            border-radius: 22px 22px 0 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 -6px 30px rgba(0,0,0,0.3);
+            animation: slideUp 0.2s ease-out;
+        }
+        @media (min-width: 600px) { .wizard-modal { height: 86vh; border-radius: 18px; } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .wizard-header {
+            background: var(--dark);
+            color: white;
+            padding: 15px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .wizard-header-left { display: flex; align-items: center; gap: 10px; }
+        .btn-wizard-back {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-wizard-back:active { background: rgba(255,255,255,0.28); }
+        .wizard-title { font-size: 16px; font-weight: 800; margin: 0; }
+        .btn-wizard-close {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wizard-breadcrumb {
+            background: white;
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .wizard-breadcrumb span.active-crumb { color: var(--primary); font-weight: 800; }
+
+        .wizard-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        /* 1. Adım: 6 Büyük Kategori Butonu */
+        .cat-list { display: flex; flex-direction: column; gap: 11px; }
+        .cat-big-btn {
+            width: 100%;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-left: 7px solid var(--primary);
+            border-radius: 16px;
+            padding: 18px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+            transition: transform 0.12s, border-color 0.12s;
+        }
+        .cat-big-btn:active { transform: scale(0.98); background: #f8fafc; }
+        .cat-btn-left { display: flex; align-items: center; gap: 14px; }
+        .cat-icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: #eef2ff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .cat-btn-title { font-size: 16px; font-weight: 800; color: var(--dark); display: block; }
+        .cat-btn-sub { font-size: 12px; color: #64748b; font-weight: 600; margin-top: 2px; display: block; }
+        .cat-arrow { font-size: 16px; color: #94a3b8; }
+
+        /* 2. Adım: Model Seçimi */
+        .wizard-search-wrap { position: sticky; top: 0; z-index: 10; background: var(--bg); padding-bottom: 12px; }
+        .wizard-search-inp {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            background: white;
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .wizard-search-inp:focus { border-color: var(--primary); }
+
+        .model-grid { display: flex; flex-direction: column; gap: 9px; }
+        .model-card-btn {
+            width: 100%;
+            background: white;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--dark);
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+        .model-card-btn:active { background: #eff6ff; border-color: var(--primary); }
+        .model-variant-count { font-size: 12px; font-weight: 700; color: var(--primary); background: #eef2ff; padding: 4px 10px; border-radius: 20px; flex-shrink: 0; }
+
+        /* 3. Adım: Renk Seçimi */
+        .color-list { display: flex; flex-direction: column; gap: 10px; }
+        .color-option-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 15px 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            transition: 0.15s;
+        }
+        .color-option-card.selected {
+            border-color: var(--success);
+            background: #f0fdf4;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.15);
+        }
+        .color-opt-left { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+        .color-opt-name { font-size: 16px; font-weight: 800; color: var(--dark); }
+        .color-opt-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .color-opt-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .color-opt-price { font-size: 14px; font-weight: 800; color: #475569; }
+        .check-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: transparent;
+            background: white;
+            font-size: 14px;
+        }
+        .color-option-card.selected .check-circle {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+        }
+
+        .wizard-footer {
+            display: none;
+            padding: 14px 16px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+        .btn-add-to-cart {
+            width: 100%;
+            padding: 17px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 14px rgba(39, 174, 96, 0.3);
+        }
+        .btn-add-to-cart:disabled {
+            background: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <a href="index.html">PANEL</a>
+        <a href="HizliSatis.html" style="text-decoration: underline;">KASA SATIŞ</a>
+        <a href="CiroRaporu.html">CİRO RAPORU</a>
+        <a href="StokRaporu.html">STOK</a>
+    </div>
+
+    <div class="container">
+        <div class="header-title">
+            <h2>YENİ ANKARA MOTOR</h2>
+            <p>Hızlı Satış & Kasa Defteri</p>
+        </div>
+
+        <!-- HIZLI ÜRÜN EKLE ANA BUTONU -->
+        <button type="button" class="btn-open-wizard" onclick="window.openWizard()">
+            <i class="fas fa-plus-circle"></i> HIZLI ÜRÜN EKLE
+        </button>
+
+        <!-- SATIŞ LİSTESİ / SEPET -->
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-shopping-basket"></i> Satış Listesi (Sepet)</span>
+                <span id="cartCountBadge" style="font-size:12px; color:var(--primary);">0 Ürün</span>
+            </div>
+
+            <div id="cartContainer">
+                <div class="cart-empty">
+                    <i class="fas fa-cart-plus"></i>
+                    Henüz ürün eklenmedi.<br>Yukarıdaki <b>"Hızlı Ürün Ekle"</b> butonuna dokunun.
+                </div>
+            </div>
+        </div>
+
+        <!-- ÖDEME TÜRÜ, NOT VE KAYDET -->
+        <div class="card">
+            <div class="card-title"><span><i class="fas fa-wallet"></i> Ödeme Türü ve Kayıt</span></div>
+
+            <div class="payment-selector">
+                <button type="button" class="pay-btn active-nakit" id="pay-Nakit" onclick="window.selectPayment('Nakit')">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Nakit</span>
+                </button>
+                <button type="button" class="pay-btn" id="pay-Kredi Kartı" onclick="window.selectPayment('Kredi Kartı')">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Kredi Kartı</span>
+                </button>
+                <button type="button" class="pay-btn" id="pay-IBAN / Havale" onclick="window.selectPayment('IBAN / Havale')">
+                    <i class="fas fa-university"></i>
+                    <span>IBAN / Havale</span>
+                </button>
+            </div>
+
+            <div style="margin-bottom: 10px;">
+                <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; margin-bottom:5px;">
+                    <i class="far fa-comment-dots"></i> Açıklama / Not (İsteğe Bağlı)
+                </label>
+                <textarea id="saleNote" class="note-area" placeholder="Örn: Müşteri adı, telefon, kapora veya teslimat notu..."></textarea>
+            </div>
+
+            <div class="total-banner">
+                <span>Genel Toplam</span>
+                <strong id="grandTotalLabel">0,00 ₺</strong>
+            </div>
+
+            <button type="button" class="btn-save-sale" id="saveSaleBtn" onclick="window.saveFastSale()">
+                <i class="fas fa-check-circle"></i> SATIŞI KAYDET
+            </button>
+        </div>
+    </div>
+
+    <!-- 3 ADIMLI SEÇİM SİHİRBAZI MODALI -->
+    <div id="wizardOverlay" class="wizard-overlay">
+        <div class="wizard-modal">
+            <div class="wizard-header">
+                <div class="wizard-header-left">
+                    <button type="button" class="btn-wizard-back" id="wizardBackBtn" onclick="window.wizardGoBack()">
+                        <i class="fas fa-arrow-left"></i> Geri
+                    </button>
+                    <h3 class="wizard-title" id="wizardTitle">1. Kategori Seçin</h3>
+                </div>
+                <button type="button" class="btn-wizard-close" onclick="window.closeWizard()">&times;</button>
+            </div>
+
+            <div class="wizard-breadcrumb" id="wizardBreadcrumb">
+                <span class="active-crumb">Kategori</span>
+            </div>
+
+            <div class="wizard-body" id="wizardBody"></div>
+
+            <div class="wizard-footer" id="wizardFooter">
+                <button type="button" class="btn-add-to-cart" id="wizardAddBtn" onclick="window.confirmColorSelection()" disabled>
+                    <i class="fas fa-cart-plus"></i> LİSTEYE EKLE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBSCuSjLtRxCicBpiYE4zV_CQ6iF23CMos",
+            authDomain: "ceit133-mses.firebaseapp.com",
+            databaseURL: "https://ceit133-mses-default-rtdb.firebaseio.com",
+            projectId: "ceit133-mses",
+            appId: "1:803859950218:web:48b897035bb041d1799b73"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        // Gizli Tab (\t) ve çift boşlukları temizleyen yardımcı fonksiyon (BabyHope vb. modeller için)
+        function cleanText(str) {
+            return String(str || "").replace(/\s+/g, " ").trim();
+        }
+
+        let allProducts = [];
+        let cart = [];
+        let selectedPayment = "Nakit";
+        let modelTxCountMap = {};   // normalizedModelName -> toplam işlem/satış adedi
+        let productTxCountMap = {}; // productKey -> toplam işlem/satış adedi
+
+        // Sihirbaz Durumu
+        let wizardStep = 1;
+        let selectedCategory = null;
+        let selectedModelName = null;
+        let selectedProductKeys = new Set();
+
+        const CATEGORIES = [
+            { id: "akulu", title: "1. Akülü", sub: "Akülü Arabalar & Araçlar", icon: "fa-car-battery", color: "#e67e22" },
+            { id: "cocuk_12_15", title: "2. Çocuk (12 - 14 - 15 Jant)", sub: "12\", 14\" ve 15\" Çocuk Bisikletleri", icon: "fa-child", color: "#3498db" },
+            { id: "cocuk_16_20", title: "3. Çocuk (16 - 20 Jant)", sub: "16\" ve 20\" Çocuk Bisikletleri", icon: "fa-bicycle", color: "#2ecc71" },
+            { id: "genc_24_26", title: "4. Genç (24 - 26 Jant)", sub: "24\" ve 26\" Genç Bisikletleri", icon: "fa-biking", color: "#9b59b6" },
+            { id: "yetiskin_27_29", title: "5. Yetişkin (27.5 - 28 - 29 Jant)", sub: "27.5\", 28\" ve 29\" Yetişkin Bisikletleri", icon: "fa-mountain", color: "#e74c3c" },
+            { id: "diger", title: "6. Diğer", sub: "Scooter, Aksesuar ve Diğer Ürünler", icon: "fa-boxes", color: "#34495e" }
+        ];
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                loadProductsReadOnly();
+            } else {
+                window.location.href = "login.html";
+            }
+        });
+
+        // SADECE OKUMA: products tablosundan ürünleri çek ve işlem sıklığını (hizli_satislar + deleted_products) hesapla
+        function loadProductsReadOnly() {
+            onValue(ref(db, 'products'), (snap) => {
+                allProducts = [];
+                snap.forEach(child => {
+                    const raw = child.val();
+                    allProducts.push({
+                        key: child.key,
+                        product_type: cleanText(raw.product_type || "Bisiklet"),
+                        brand: cleanText(raw.brand || ""),
+                        model: cleanText(raw.model || ""),
+                        color: cleanText(raw.color || "-"),
+                        frame: cleanText(raw.frame || "-"),
+                        wheel: cleanText(raw.wheel || "-"),
+                        volt: cleanText(raw.volt || ""),
+                        ageGroup: cleanText(raw.ageGroup || ""),
+                        brakeType: cleanText(raw.brakeType || ""),
+                        stock: parseInt(raw.stock) || 0,
+                        sell_price: parseFloat(raw.sell_price) || 0,
+                        buy_price: parseFloat(raw.buy_price) || 0
+                    });
+                });
+            });
+
+            // Ürünlerin ne kadar çok işlem gördüğünü hesapla (Sadece Okuma)
+            let fastSalesData = [];
+            let generalTxData = [];
+
+            function recomputePopularity() {
+                modelTxCountMap = {};
+                productTxCountMap = {};
+
+                fastSalesData.forEach(sale => {
+                    if (sale.status === 0) return;
+                    const items = Array.isArray(sale.items) ? sale.items : [];
+                    items.forEach(it => {
+                        const q = parseInt(it.qty) || 1;
+                        const mKey = cleanText(it.model).toLocaleLowerCase('tr-TR');
+                        if (mKey) modelTxCountMap[mKey] = (modelTxCountMap[mKey] || 0) + q;
+                        if (it.productKey) productTxCountMap[it.productKey] = (productTxCountMap[it.productKey] || 0) + q;
+                    });
+                });
+
+                generalTxData.forEach(tx => {
+                    if (tx.status === 0) return;
+                    const q = parseInt(tx.qty) || 1;
+                    const mKey = cleanText(tx.model).toLocaleLowerCase('tr-TR');
+                    if (mKey) modelTxCountMap[mKey] = (modelTxCountMap[mKey] || 0) + q;
+                    if (tx.productKey) productTxCountMap[tx.productKey] = (productTxCountMap[tx.productKey] || 0) + q;
+                });
+            }
+
+            onValue(ref(db, 'hizli_satislar'), (sSnap) => {
+                fastSalesData = [];
+                if (sSnap.exists()) {
+                    sSnap.forEach(c => fastSalesData.push(c.val()));
+                }
+                recomputePopularity();
+            });
+
+            onValue(ref(db, 'deleted_products'), (dSnap) => {
+                generalTxData = [];
+                if (dSnap.exists()) {
+                    dSnap.forEach(c => generalTxData.push(c.val()));
+                }
+                recomputePopularity();
+            });
+        }
+
+        // Ürünün hangi sihirbaz kategorisine ait olduğunu belirle
+        function getProductWizardCategory(p) {
+            const pType = p.product_type || "Bisiklet";
+            if (pType === "Akülü") return "akulu";
+            if (pType === "Scooter" || pType === "Aksesuar" || pType === "Diğer") return "diger";
+
+            const w = String(p.wheel || "").replace('"', '').replace(',', '.').trim();
+            if (["12", "14", "15"].includes(w)) return "cocuk_12_15";
+            if (["16", "18", "20"].includes(w)) return "cocuk_16_20";
+            if (["24", "26"].includes(w)) return "genc_24_26";
+            if (["27.5", "28", "29"].includes(w)) return "yetiskin_27_29";
+            return "diger";
+        }
+
+        // --- SİHİRBAZ FONKSİYONLARI ---
+        window.openWizard = () => {
+            wizardStep = 1;
+            selectedCategory = null;
+            selectedModelName = null;
+            selectedProductKeys.clear();
+            document.getElementById('wizardOverlay').style.display = "flex";
+            renderWizardStep();
+        };
+
+        window.closeWizard = () => {
+            document.getElementById('wizardOverlay').style.display = "none";
+        };
+
+        window.wizardGoBack = () => {
+            if (wizardStep === 3) {
+                wizardStep = 2;
+                selectedProductKeys.clear();
+                renderWizardStep();
+            } else if (wizardStep === 2) {
+                wizardStep = 1;
+                selectedCategory = null;
+                selectedModelName = null;
+                renderWizardStep();
+            }
+        };
+
+        function renderWizardStep() {
+            const backBtn = document.getElementById('wizardBackBtn');
+            const titleEl = document.getElementById('wizardTitle');
+            const crumbEl = document.getElementById('wizardBreadcrumb');
+            const bodyEl = document.getElementById('wizardBody');
+            const footerEl = document.getElementById('wizardFooter');
+
+            if (wizardStep === 1) {
+                backBtn.style.display = "none";
+                footerEl.style.display = "none";
+                titleEl.innerText = "1. Kategori Seçin";
+                crumbEl.innerHTML = `<span class="active-crumb">1. Kategori Seçimi</span>`;
+
+                let html = `<div class="cat-list">`;
+                CATEGORIES.forEach(cat => {
+                    const count = allProducts.filter(p => getProductWizardCategory(p) === cat.id).length;
+                    html += `
+                        <button type="button" class="cat-big-btn" style="border-left-color: ${cat.color};" onclick="window.selectWizardCategory('${cat.id}')">
+                            <div class="cat-btn-left">
+                                <div class="cat-icon-box" style="color: ${cat.color}; background: ${cat.color}15;">
+                                    <i class="fas ${cat.icon}"></i>
+                                </div>
+                                <div>
+                                    <span class="cat-btn-title">${cat.title}</span>
+                                    <span class="cat-btn-sub">${cat.sub} (${count} Varyant)</span>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right cat-arrow"></i>
+                        </button>`;
+                });
+                html += `</div>`;
+                bodyEl.innerHTML = html;
+            }
+            else if (wizardStep === 2) {
+                backBtn.style.display = "inline-flex";
+                footerEl.style.display = "none";
+                const catObj = CATEGORIES.find(c => c.id === selectedCategory);
+                titleEl.innerText = "2. Model Seçin";
+                crumbEl.innerHTML = `<span>${catObj ? catObj.title : 'Kategori'}</span> <i class="fas fa-angle-right"></i> <span class="active-crumb">2. Model Seçimi</span>`;
+
+                bodyEl.innerHTML = `
+                    <div class="wizard-search-wrap">
+                        <input type="text" id="wizardModelSearch" class="wizard-search-inp" placeholder="Model adı ara..." autocomplete="off">
+                    </div>
+                    <div id="wizardModelList" class="model-grid"></div>
+                `;
+                const searchInp = document.getElementById('wizardModelSearch');
+                searchInp.oninput = () => renderModelButtons(searchInp.value);
+                renderModelButtons("");
+            }
+            else if (wizardStep === 3) {
+                backBtn.style.display = "inline-flex";
+                footerEl.style.display = "block";
+                const catObj = CATEGORIES.find(c => c.id === selectedCategory);
+                titleEl.innerText = "3. Renk Seçin";
+                crumbEl.innerHTML = `<span>${catObj ? catObj.title : ''}</span> <i class="fas fa-angle-right"></i> <span>${selectedModelName}</span> <i class="fas fa-angle-right"></i> <span class="active-crumb">3. Renk</span>`;
+
+                renderColorOptions();
+                updateWizardAddButton();
+            }
+        }
+
+        window.selectWizardCategory = (catId) => {
+            selectedCategory = catId;
+            wizardStep = 2;
+            renderWizardStep();
+        };
+
+        // 2. Adım: Sadece benzersiz MODEL adlarını listele (En çok işlem gören modeller en üstte!)
+        function renderModelButtons(searchQuery) {
+            const listEl = document.getElementById('wizardModelList');
+            if (!listEl) return;
+            const q = cleanText(searchQuery).toLocaleLowerCase('tr-TR');
+
+            const catProducts = allProducts.filter(p => getProductWizardCategory(p) === selectedCategory);
+            const modelMap = new Map();
+
+            catProducts.forEach(p => {
+                const cleanedModel = cleanText(p.model);
+                if (!cleanedModel) return;
+                const normKey = cleanedModel.toLocaleLowerCase('tr-TR');
+                if (!modelMap.has(normKey)) {
+                    modelMap.set(normKey, {
+                        displayModel: cleanedModel,
+                        normKey: normKey,
+                        count: 0,
+                        txScore: modelTxCountMap[normKey] || 0
+                    });
+                }
+                modelMap.get(normKey).count += 1;
+            });
+
+            let models = Array.from(modelMap.values());
+            if (q.length > 0) {
+                models = models.filter(m => m.displayModel.toLocaleLowerCase('tr-TR').includes(q));
+            }
+
+            // Sıralama: Önce en çok işlem görenler (txScore yüksekten düşüğe), eşitse alfabetik
+            models.sort((a, b) => {
+                if (b.txScore !== a.txScore) return b.txScore - a.txScore;
+                return a.displayModel.localeCompare(b.displayModel, 'tr', { numeric: true, sensitivity: 'base' });
+            });
+
+            if (models.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; padding:25px; color:#94a3b8;">Bu kategoride eşleşen model bulunamadı.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = "";
+            models.forEach(m => {
+                const btn = document.createElement('button');
+                btn.type = "button";
+                btn.className = "model-card-btn";
+                const hotBadge = m.txScore > 0
+                    ? `<span style="background:#fff7ed; color:#ea580c; border:1px solid #fed7aa; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:800; margin-right:5px;">🔥 ${m.txScore}</span>`
+                    : "";
+                btn.innerHTML = `
+                    <span>${m.displayModel}</span>
+                    <div style="display:flex; align-items:center; flex-shrink:0;">
+                        ${hotBadge}
+                        <span class="model-variant-count">${m.count} Renk <i class="fas fa-chevron-right" style="margin-left:4px;"></i></span>
+                    </div>
+                `;
+                btn.onclick = () => {
+                    selectedModelName = m.displayModel;
+                    selectedProductKeys.clear();
+                    wizardStep = 3;
+                    renderWizardStep();
+                };
+                listEl.appendChild(btn);
+            });
+        }
+
+        // 3. Adım: Seçilen kategori ve modele ait TÜM renkleri (En çok işlem gören renkler en üstte!) listele
+        function renderColorOptions() {
+            const bodyEl = document.getElementById('wizardBody');
+            const normTargetModel = cleanText(selectedModelName).toLocaleLowerCase('tr-TR');
+
+            const matchingVariants = allProducts.filter(p =>
+                getProductWizardCategory(p) === selectedCategory &&
+                cleanText(p.model).toLocaleLowerCase('tr-TR') === normTargetModel
+            );
+
+            // Sıralama: Önce en çok işlem gören renk/varyant en üstte, eşitse renk ve kadroya göre
+            matchingVariants.sort((a, b) => {
+                const scoreA = productTxCountMap[a.key] || 0;
+                const scoreB = productTxCountMap[b.key] || 0;
+                if (scoreB !== scoreA) return scoreB - scoreA;
+                const cCmp = (a.color || "").localeCompare(b.color || "", 'tr');
+                if (cCmp !== 0) return cCmp;
+                return String(a.frame || "").localeCompare(String(b.frame || ""), 'tr', { numeric: true });
+            });
+
+            if (matchingVariants.length === 0) {
+                bodyEl.innerHTML = `<div style="text-align:center; padding:25px; color:#94a3b8;">Varyant bulunamadı.</div>`;
+                return;
+            }
+
+            let html = `<div class="color-list">`;
+            matchingVariants.forEach(v => {
+                const isSelected = selectedProductKeys.has(v.key);
+                const jantText = (v.wheel && v.wheel !== "-") ? `${v.wheel}" Jant` : "";
+                const kadroText = (v.frame && v.frame !== "-") ? `${v.frame} Kadro` : "";
+                const voltText = v.volt ? `${v.volt}` : "";
+                const vScore = productTxCountMap[v.key] || 0;
+                const priceText = (v.sell_price || 0).toLocaleString('tr-TR') + " ₺";
+
+                html += `
+                    <div class="color-option-card ${isSelected ? 'selected' : ''}" onclick="window.toggleColorVariant('${v.key}')">
+                        <div class="color-opt-left">
+                            <div class="color-opt-name">${v.color || 'Standart Renk'}</div>
+                            <div class="color-opt-tags">
+                                ${vScore > 0 ? `<span class="mini-badge" style="background:#fff7ed; color:#ea580c; border:1px solid #fed7aa;">🔥 ${vScore} İşlem</span>` : ''}
+                                ${jantText ? `<span class="mini-badge badge-jant">${jantText}</span>` : ''}
+                                ${kadroText ? `<span class="mini-badge badge-kadro">${kadroText}</span>` : ''}
+                                ${voltText ? `<span class="mini-badge badge-cat">${voltText}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="color-opt-right">
+                            <span class="color-opt-price">${priceText}</span>
+                            <div class="check-circle"><i class="fas fa-check"></i></div>
+                        </div>
+                    </div>`;
+            });
+            html += `</div>`;
+            bodyEl.innerHTML = html;
+        }
+
+        window.toggleColorVariant = (productKey) => {
+            if (selectedProductKeys.has(productKey)) {
+                selectedProductKeys.delete(productKey);
+            } else {
+                selectedProductKeys.add(productKey);
+            }
+            renderColorOptions();
+            updateWizardAddButton();
+        };
+
+        function updateWizardAddButton() {
+            const btn = document.getElementById('wizardAddBtn');
+            if (!btn) return;
+            const count = selectedProductKeys.size;
+            btn.disabled = (count === 0);
+            btn.innerHTML = count > 0
+                ? `<i class="fas fa-cart-plus"></i> LİSTEYE EKLE (${count} SEÇİLDİ)`
+                : `<i class="fas fa-hand-pointer"></i> LÜTFEN RENK SEÇİN`;
+        }
+
+        window.confirmColorSelection = () => {
+            if (selectedProductKeys.size === 0) return;
+
+            selectedProductKeys.forEach(pKey => {
+                const product = allProducts.find(p => p.key === pKey);
+                if (!product) return;
+
+                const existingInCart = cart.find(item => item.productKey === product.key);
+                if (existingInCart) {
+                    existingInCart.qty += 1;
+                } else {
+                    cart.push({
+                        productKey: product.key,
+                        product_type: product.product_type || "Bisiklet",
+                        brand: product.brand || "",
+                        model: product.model || "",
+                        color: product.color || "-",
+                        frame: product.frame || "-",
+                        wheel: product.wheel || "-",
+                        qty: 1,
+                        unitPrice: parseFloat(product.sell_price) || 0
+                    });
+                }
+            });
+
+            window.closeWizard();
+            renderCart();
+        };
+
+        // --- SEPET VE ÖDEME FONKSİYONLARI ---
+        function renderCart() {
+            const container = document.getElementById('cartContainer');
+            const badgeEl = document.getElementById('cartCountBadge');
+            const totalEl = document.getElementById('grandTotalLabel');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="cart-empty">
+                        <i class="fas fa-cart-plus"></i>
+                        Henüz ürün eklenmedi.<br>Yukarıdaki <b>"Hızlı Ürün Ekle"</b> butonuna dokunun.
+                    </div>`;
+                badgeEl.innerText = "0 Ürün";
+                totalEl.innerText = "0,00 ₺";
+                return;
+            }
+
+            let html = "";
+            let totalAmount = 0;
+            let totalQty = 0;
+
+            cart.forEach((item, idx) => {
+                const lineTotal = item.qty * item.unitPrice;
+                totalAmount += lineTotal;
+                totalQty += item.qty;
+
+                const jantText = (item.wheel && item.wheel !== "-") ? `${item.wheel}" Jant` : "";
+                const kadroText = (item.frame && item.frame !== "-") ? `${item.frame} Kadro` : "";
+
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-header">
+                            <div>
+                                <div class="cart-item-title">${item.model}</div>
+                                <div class="cart-item-color"><i class="fas fa-palette" style="font-size:11px; color:var(--primary);"></i> ${item.color}</div>
+                                <div class="cart-item-badges">
+                                    ${jantText ? `<span class="mini-badge badge-jant">${jantText}</span>` : ''}
+                                    ${kadroText ? `<span class="mini-badge badge-kadro">${kadroText}</span>` : ''}
+                                </div>
+                            </div>
+                            <button type="button" class="btn-remove-item" onclick="window.removeCartItem(${idx})" title="Sil">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                        <div class="cart-item-controls">
+                            <div class="qty-stepper">
+                                <button type="button" class="qty-btn" onclick="window.changeCartQty(${idx}, -1)">-</button>
+                                <span class="qty-val">${item.qty}</span>
+                                <button type="button" class="qty-btn" onclick="window.changeCartQty(${idx}, 1)">+</button>
+                            </div>
+                            <div class="price-input-wrap">
+                                <label>Birim (₺):</label>
+                                <input type="number" class="price-inp" value="${item.unitPrice}" step="0.01" min="0" oninput="window.changeCartPrice(${idx}, this.value)">
+                            </div>
+                        </div>
+                    </div>`;
+            });
+
+            container.innerHTML = html;
+            badgeEl.innerText = `${cart.length} Kalem (${totalQty} Adet)`;
+            totalEl.innerText = `${totalAmount.toLocaleString('tr-TR')} ₺`;
+        }
+
+        window.changeCartQty = (idx, delta) => {
+            if (!cart[idx]) return;
+            cart[idx].qty = Math.max(1, cart[idx].qty + delta);
+            renderCart();
+        };
+
+        window.changeCartPrice = (idx, val) => {
+            if (!cart[idx]) return;
+            cart[idx].unitPrice = Math.max(0, parseFloat(val) || 0);
+            let totalAmount = 0;
+            cart.forEach(item => { totalAmount += (item.qty * item.unitPrice); });
+            document.getElementById('grandTotalLabel').innerText = `${totalAmount.toLocaleString('tr-TR')} ₺`;
+        };
+
+        window.removeCartItem = (idx) => {
+            cart.splice(idx, 1);
+            renderCart();
+        };
+
+        window.selectPayment = (type) => {
+            selectedPayment = type;
+            document.querySelectorAll('.pay-btn').forEach(b => {
+                b.className = "pay-btn";
+            });
+            const activeBtn = document.getElementById(`pay-${type}`);
+            if (activeBtn) {
+                if (type === "Nakit") activeBtn.classList.add("active-nakit");
+                else if (type === "Kredi Kartı") activeBtn.classList.add("active-kredi");
+                else activeBtn.classList.add("active-iban");
+            }
+        };
+
+        // --- SATIŞI FIREBASE 'hizli_satislar' DÜĞÜMÜNE KAYDET (Stoktan DÜŞMEZ) ---
+        window.saveFastSale = async () => {
+            if (cart.length === 0) {
+                return alert("Satış listesi boş! Lütfen önce ürün ekleyin.");
+            }
+
+            let totalAmount = 0;
+            let totalQty = 0;
+            const saleItems = cart.map(item => {
+                const linePrice = item.qty * item.unitPrice;
+                totalAmount += linePrice;
+                totalQty += item.qty;
+                return {
+                    productKey: item.productKey || "",
+                    product_type: item.product_type || "Bisiklet",
+                    brand: item.brand || "",
+                    model: item.model || "",
+                    color: item.color || "-",
+                    frame: item.frame || "-",
+                    wheel: item.wheel || "-",
+                    qty: item.qty,
+                    unitPrice: item.unitPrice,
+                    price: linePrice
+                };
+            });
+
+            const nowTs = Date.now();
+            const receiptId = "HS-" + String(nowTs).slice(-8);
+            const noteVal = document.getElementById('saleNote').value.trim();
+            const userEmail = auth.currentUser ? auth.currentUser.email : "Kasa";
+
+            if (!confirm(`Fiş No: #${receiptId}\nÖdeme Türü: ${selectedPayment}\nToplam Tutar: ${totalAmount.toLocaleString('tr-TR')} ₺\n\nSatışı kaydetmek istiyor musunuz?`)) {
+                return;
+            }
+
+            const saveBtn = document.getElementById('saveSaleBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> KAYDEDİLİYOR...`;
+
+            try {
+                const saleRecord = {
+                    receiptId: receiptId,
+                    date: nowTs,
+                    user: userEmail,
+                    paymentType: selectedPayment,
+                    items: saleItems,
+                    totalAmount: totalAmount,
+                    totalQty: totalQty,
+                    description: noteVal,
+                    status: 1
+                };
+
+                // SADECE 'hizli_satislar' düğümüne yazılır; products/customers/deleted_products dokunulmaz!
+                await push(ref(db, 'hizli_satislar'), saleRecord);
+
+                alert(`Hızlı satış başarıyla kaydedildi!\nFiş No: #${receiptId}`);
+                cart = [];
+                document.getElementById('saleNote').value = "";
+                window.selectPayment('Nakit');
+                renderCart();
+            } catch (err) {
+                alert("Kayıt hatası: " + err.message);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = `<i class="fas fa-check-circle"></i> SATIŞI KAYDET`;
+            }
+        };
+    </script>
+</body>
+</html>
