@@ -156,6 +156,7 @@
 
         let rawProducts = [];
         let allProducts = [];
+        let productTxScore = {};
 
         const renkKatalogu = {
             "Açık Yesil-Kırmızı": "https://i.ibb.co/xxxx/siyah-sari-yesil.jpg",
@@ -258,10 +259,30 @@
 
         onAuthStateChanged(auth, (user) => {
             if (user) {
+                let fastList = [], delList = [];
+                function updateTxScores() {
+                    productTxScore = {};
+                    fastList.forEach(s => {
+                        if (s.status === 0) return;
+                        (Array.isArray(s.items) ? s.items : []).forEach(it => {
+                            if (it.productKey) productTxScore[it.productKey] = (productTxScore[it.productKey] || 0) + (parseInt(it.qty) || 1);
+                        });
+                    });
+                    delList.forEach(tx => {
+                        if (tx.status === 0) return;
+                        if (tx.productKey) productTxScore[tx.productKey] = (productTxScore[tx.productKey] || 0) + (parseInt(tx.qty) || 1);
+                    });
+                    calculateReport();
+                }
+                onValue(ref(db, 'hizli_satislar'), sSnap => { fastList = []; if (sSnap.exists()) sSnap.forEach(c => fastList.push(c.val())); updateTxScores(); });
+                onValue(ref(db, 'deleted_products'), dSnap => { delList = []; if (dSnap.exists()) dSnap.forEach(c => delList.push(c.val())); updateTxScores(); });
+
                 onValue(ref(db, 'products'), (snap) => {
                     rawProducts = [];
                     snap.forEach(child => {
-                        rawProducts.push(child.val());
+                        const p = child.val();
+                        p.key = child.key;
+                        rawProducts.push(p);
                     });
                     rebuildCategoryDropdowns();
                 });
@@ -346,6 +367,8 @@
             });
 
             filtered.sort((a, b) => {
+                const scoreDiff = (productTxScore[b.key] || 0) - (productTxScore[a.key] || 0);
+                if (scoreDiff !== 0) return scoreDiff;
                 let modelA = (a.model || "").toLowerCase();
                 let modelB = (b.model || "").toLowerCase();
                 if (modelA < modelB) return -1;
