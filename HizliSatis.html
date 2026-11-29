@@ -558,10 +558,6 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getDatabase, ref, push, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
         const firebaseConfig = {
             apiKey: "AIzaSyBSCuSjLtRxCicBpiYE4zV_CQ6iF23CMos",
             authDomain: "ceit133-mses.firebaseapp.com",
@@ -569,13 +565,17 @@
             projectId: "ceit133-mses",
             appId: "1:803859950218:web:48b897035bb041d1799b73"
         };
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        const auth = getAuth(app);
+        let db = null, auth = null, fbRef = null, fbOnValue = null, fbGet = null, fbPush = null;
         let currentUserEmail = "Kasa";
+        const localListeners = {};
 
-        // --- DAHİLİ ÇEVRİMDIŞI HAFIZA VE GÜNCELLEME SİSTEMİ ---
-        if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }
+        try {
+            const cu = JSON.parse(localStorage.getItem("yam_auth_user") || "null");
+            if (cu && cu.email) currentUserEmail = cu.email;
+        } catch(e) {}
+
+        // --- DAHİLİ ÇEVRİMDIŞI HAFIZA VE GÜNCELLEME SİSTEMİ (Sıfır Ağ Beklemesi) ---
+        if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(() => {}); }
         function getCachedTable(t) { try { const r = localStorage.getItem("yam_db_" + t); return r ? JSON.parse(r) : null; } catch(e) { return null; } }
         function setCachedTable(t, d) { try { localStorage.setItem("yam_db_" + t, JSON.stringify(d || {})); localStorage.setItem("yam_last_sync_ts", String(Date.now())); updateSyncBarUI(); } catch(e) {} }
         function createMockSnapshot(dataObj) {
@@ -587,23 +587,50 @@
                 forEach: (cb) => { keys.forEach(k => { if (safeObj[k] !== null && safeObj[k] !== undefined) cb({ key: k, val: () => JSON.parse(JSON.stringify(safeObj[k])) }); }); }
             };
         }
-        function onValueWithCache(dbInst, tableName, callback) {
+        function onValueWithCache(tableName, callback) {
+            localListeners[tableName] = callback;
             const cached = getCachedTable(tableName);
-            if (cached && Object.keys(cached).length > 0) { try { callback(createMockSnapshot(cached)); } catch(e) {} }
-            onValue(ref(dbInst, tableName), (liveSnap) => {
-                const val = liveSnap.exists() ? liveSnap.val() : {};
-                setCachedTable(tableName, val);
-                callback(liveSnap);
-            });
+            if (cached) { try { callback(createMockSnapshot(cached)); } catch(e) {} }
+            if (db && fbOnValue && fbRef) {
+                fbOnValue(fbRef(db, tableName), (liveSnap) => {
+                    const val = liveSnap.exists() ? liveSnap.val() : {};
+                    setCachedTable(tableName, val);
+                    callback(liveSnap);
+                }, () => {});
+            }
         }
         function getPendingFastSales() { try { const r = localStorage.getItem("yam_pending_fast_sales"); return r ? JSON.parse(r) : []; } catch(e) { return []; } }
-        async function saveFastSaleOfflineSafe(dbInst, saleRecord) {
+
+        async function ensureFirebaseLoaded() {
+            if (db) return true;
+            try {
+                const [appMod, dbMod, authMod] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js"),
+                    import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js")
+                ]);
+                const app = appMod.initializeApp(firebaseConfig);
+                db = dbMod.getDatabase(app); auth = authMod.getAuth(app);
+                fbRef = dbMod.ref; fbOnValue = dbMod.onValue; fbGet = dbMod.get; fbPush = dbMod.push;
+                authMod.onAuthStateChanged(auth, (user) => {
+                    if (user && user.email) {
+                        currentUserEmail = user.email;
+                        try { localStorage.setItem("yam_auth_user", JSON.stringify({ uid: user.uid, email: user.email })); } catch(e) {}
+                    } else if (navigator.onLine && !localStorage.getItem("yam_auth_user")) {
+                        window.location.href = "login.html";
+                    }
+                });
+                return true;
+            } catch(e) { return false; }
+        }
+
+        async function saveFastSaleOfflineSafe(saleRecord) {
             const localKey = "offline_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
             const cachedFastSales = getCachedTable("hizli_satislar") || {};
-            if (navigator.onLine) {
+            if (navigator.onLine && (await ensureFirebaseLoaded())) {
                 try {
-                    const p = push(ref(dbInst, "hizli_satislar"), saleRecord);
-                    const t = new Promise((_, rej) => setTimeout(() => rej(new Error("TIMEOUT")), 4500));
+                    const p = fbPush(fbRef(db, "hizli_satislar"), saleRecord);
+                    const t = new Promise((_, rej) => setTimeout(() => rej(new Error("TIMEOUT")), 4000));
                     await Promise.race([p, t]);
                     return { synced: true };
                 } catch(e) {}
@@ -616,28 +643,33 @@
             updateSyncBarUI();
             return { synced: false };
         }
-        async function flushPendingFastSales(dbInst) {
-            if (!navigator.onLine) return 0;
+        async function flushPendingFastSales() {
+            if (!navigator.onLine || !(await ensureFirebaseLoaded())) return 0;
             const pending = getPendingFastSales();
             if (!pending.length) return 0;
             let sent = 0; const rem = [];
-            for (const item of pending) { try { await push(ref(dbInst, "hizli_satislar"), item.saleRecord); sent++; } catch(e) { rem.push(item); } }
+            for (const item of pending) { try { await fbPush(fbRef(db, "hizli_satislar"), item.saleRecord); sent++; } catch(e) { rem.push(item); } }
             try { localStorage.setItem("yam_pending_fast_sales", JSON.stringify(rem)); } catch(e) {}
             updateSyncBarUI();
             return sent;
         }
-        async function syncAllTablesNow(dbInst, showAlert = false) {
+        async function syncAllTablesNow(showAlert = false) {
             const btn = document.getElementById("yamSyncNowBtn");
             if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fas fa-sync-alt fa-spin"></i> Güncelleniyor...`; }
-            if (!navigator.onLine) {
+            if (!navigator.onLine || !(await ensureFirebaseLoaded())) {
                 if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fas fa-sync-alt"></i> Güncelle`; }
                 if (showAlert) alert("İnternet bağlantısı yok. Telefon hafızasındaki veriler kullanılıyor.");
                 updateSyncBarUI(); return;
             }
             try {
-                const sent = await flushPendingFastSales(dbInst);
+                const sent = await flushPendingFastSales();
                 for (const t of ["products", "customers", "deleted_products", "hizli_satislar"]) {
-                    try { const s = await get(ref(dbInst, t)); setCachedTable(t, s.exists() ? s.val() : {}); } catch(e) {}
+                    try {
+                        const s = await fbGet(fbRef(db, t));
+                        const val = s.exists() ? s.val() : {};
+                        setCachedTable(t, val);
+                        if (localListeners[t]) localListeners[t](createMockSnapshot(val));
+                    } catch(e) {}
                 }
                 updateSyncBarUI();
                 if (showAlert) alert("Veriler başarıyla güncellendi!" + (sent > 0 ? `\n(${sent} bekleyen satış gönderildi)` : ""));
@@ -650,40 +682,28 @@
             const ts = parseInt(localStorage.getItem("yam_last_sync_ts") || "0");
             const dStr = ts ? new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : "Yok";
             const pCount = getPendingFastSales().length;
+            const cachedProds = getCachedTable("products");
+            const prodCount = cachedProds ? Object.keys(cachedProds).length : 0;
             dot.style.background = navigator.onLine ? "#22c55e" : "#f59e0b";
             txt.innerText = navigator.onLine ? (pCount > 0 ? `Çevrimiçi (${pCount} Bekleyen)` : "Çevrimiçi") : `Çevrimdışı Hafıza (${pCount} Bekleyen)`;
-            tm.innerText = `• Son Yedek: ${dStr}`;
+            tm.innerText = prodCount > 0 ? `• Hafıza: ${prodCount} Ürün (${dStr})` : `• Son Yedek: ${dStr}`;
         }
-        function mountOfflineBanner(dbInst) {
+        function mountOfflineBanner() {
             if (document.getElementById("yamOfflineSyncBar")) return;
             const bar = document.createElement("div");
             bar.id = "yamOfflineSyncBar";
             bar.style.cssText = "background:#1e293b;color:#f8fafc;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;font-size:11px;gap:8px;";
-            bar.innerHTML = `<div style="display:flex;align-items:center;gap:6px;"><span id="yamSyncStatusDot" style="width:9px;height:9px;border-radius:50%;background:#22c55e;display:inline-block;"></span><strong id="yamSyncStatusText">Çevrimiçi</strong><span id="yamSyncTimeText" style="color:#94a3b8;font-size:10px;"></span></div><button type="button" id="yamSyncNowBtn" style="background:#3b82f6;color:white;border:none;padding:5px 11px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><i class="fas fa-sync-alt"></i> Güncelle</button>`;
+            bar.innerHTML = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span id="yamSyncStatusDot" style="width:9px;height:9px;border-radius:50%;background:#22c55e;display:inline-block;"></span><strong id="yamSyncStatusText">Hazır</strong><span id="yamSyncTimeText" style="color:#94a3b8;font-size:10px;"></span></div><button type="button" id="yamSyncNowBtn" style="background:#3b82f6;color:white;border:none;padding:5px 11px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;flex-shrink:0;"><i class="fas fa-sync-alt"></i> Güncelle</button>`;
             const hdr = document.querySelector(".navbar") || document.querySelector(".header");
             if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(bar, hdr.nextSibling);
-            document.getElementById("yamSyncNowBtn").onclick = () => syncAllTablesNow(dbInst, true);
-            window.addEventListener("online", () => { updateSyncBarUI(); syncAllTablesNow(dbInst, false); });
+            document.getElementById("yamSyncNowBtn").onclick = () => syncAllTablesNow(true);
+            window.addEventListener("online", () => { updateSyncBarUI(); syncAllTablesNow(false); });
             window.addEventListener("offline", updateSyncBarUI);
             updateSyncBarUI();
-            if (navigator.onLine) flushPendingFastSales(dbInst);
-        }
-        function watchAuthOfflineSafe(authInst, onAuthenticated) {
-            let init = false;
-            onAuthStateChanged(authInst, (user) => {
-                if (user) {
-                    try { localStorage.setItem("yam_auth_user", JSON.stringify({ uid: user.uid, email: user.email })); } catch(e) {}
-                    if (!init) { init = true; onAuthenticated(user); }
-                } else {
-                    const c = localStorage.getItem("yam_auth_user");
-                    if (!navigator.onLine && c) { if (!init) { init = true; onAuthenticated(JSON.parse(c)); } }
-                    else window.location.href = "login.html";
-                }
-            });
         }
         // --- DAHİLİ ÇEVRİMDIŞI SİSTEM SONU ---
 
-        mountOfflineBanner(db);
+        mountOfflineBanner();
 
         // Gizli Tab (\t) ve çift boşlukları temizleyen yardımcı fonksiyon (BabyHope vb. modeller için)
         function cleanText(str) {
@@ -711,14 +731,18 @@
             { id: "diger", title: "6. Diğer", sub: "Scooter, Aksesuar ve Diğer Ürünler", icon: "fa-boxes", color: "#34495e" }
         ];
 
-        watchAuthOfflineSafe(auth, (user) => {
-            if (user && user.email) currentUserEmail = user.email;
-            loadProductsReadOnly();
-        });
+        // ANINDA HAFIZADAN YÜKLE, ARDINDAN İNTERNET VARSA CANLI BAĞLAN
+        loadProductsReadOnly();
+        (async () => {
+            if (await ensureFirebaseLoaded()) {
+                loadProductsReadOnly();
+                if (navigator.onLine) flushPendingFastSales();
+            }
+        })();
 
         // SADECE OKUMA: products tablosundan ürünleri çek (Telefon hafızası destekli) ve işlem sıklığını hesapla
         function loadProductsReadOnly() {
-            onValueWithCache(db, 'products', (snap) => {
+            onValueWithCache('products', (snap) => {
                 allProducts = [];
                 snap.forEach(child => {
                     const raw = child.val();
@@ -771,7 +795,7 @@
                 });
             }
 
-            onValueWithCache(db, 'hizli_satislar', (sSnap) => {
+            onValueWithCache('hizli_satislar', (sSnap) => {
                 fastSalesData = [];
                 if (sSnap.exists()) {
                     sSnap.forEach(c => fastSalesData.push(c.val()));
@@ -779,7 +803,7 @@
                 recomputePopularity();
             });
 
-            onValueWithCache(db, 'deleted_products', (dSnap) => {
+            onValueWithCache('deleted_products', (dSnap) => {
                 generalTxData = [];
                 if (dSnap.exists()) {
                     dSnap.forEach(c => generalTxData.push(c.val()));
@@ -1217,7 +1241,7 @@
             const nowTs = Date.now();
             const receiptId = "HS-" + String(nowTs).slice(-8);
             const noteVal = document.getElementById('saleNote').value.trim();
-            const userEmail = auth.currentUser ? auth.currentUser.email : currentUserEmail;
+            const userEmail = (auth && auth.currentUser) ? auth.currentUser.email : currentUserEmail;
 
             if (!confirm(`Fiş No: #${receiptId}\nÖdeme Türü: ${selectedPayment}\nToplam Tutar: ${totalAmount.toLocaleString('tr-TR')} ₺\n\nSatışı kaydetmek istiyor musunuz?`)) {
                 return;
@@ -1241,7 +1265,7 @@
                 };
 
                 // İnternet varsa Firebase'e, internet yoksa telefon hafızasına kaydeder
-                const res = await saveFastSaleOfflineSafe(db, saleRecord);
+                const res = await saveFastSaleOfflineSafe(saleRecord);
 
                 if (res.synced) {
                     alert(`Hızlı satış başarıyla kaydedildi!\nFiş No: #${receiptId}`);

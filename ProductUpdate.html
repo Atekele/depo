@@ -215,9 +215,13 @@
         }
         function watchAuthOfflineSafe(authInst, onAuthenticated) {
             let init = false;
+            if (localStorage.getItem("yam_auth_user") || localStorage.getItem("yam_db_products")) {
+                init = true;
+                try { onAuthenticated(JSON.parse(localStorage.getItem("yam_auth_user") || '{"email":"Sistem"}')); } catch(e) { onAuthenticated({ email: "Sistem" }); }
+            }
             onAuthStateChanged(authInst, (user) => {
                 if (user) { try { localStorage.setItem("yam_auth_user", JSON.stringify({ uid: user.uid, email: user.email })); } catch(e) {} if (!init) { init = true; onAuthenticated(user); } }
-                else { const c = localStorage.getItem("yam_auth_user"); if (!navigator.onLine && c) { if (!init) { init = true; onAuthenticated(JSON.parse(c)); } } else window.location.href = "login.html"; }
+                else { const c = localStorage.getItem("yam_auth_user"); if (!navigator.onLine || c) { if (!init) { init = true; onAuthenticated(c ? JSON.parse(c) : { email: "Sistem" }); } } else window.location.href = "login.html"; }
             });
         }
         mountOfflineBanner(db);
