@@ -36,8 +36,8 @@
         .preview-modal-card {
             background: #f8fafc;
             width: 100%;
-            max-width: 780px;
-            max-height: 92vh;
+            max-width: 820px;
+            max-height: 94vh;
             border-radius: 20px;
             display: flex;
             flex-direction: column;
@@ -48,32 +48,84 @@
         .preview-header {
             background: var(--dark);
             color: white;
-            padding: 14px 18px;
+            padding: 13px 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-        .preview-header h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+        .preview-header h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
         .preview-close-btn { background: rgba(255,255,255,0.15); border: none; color: white; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+
+        /* Sütun & İşlem Seçici Paneli */
+        .column-selector-box {
+            background: #f1f5f9;
+            padding: 10px 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .column-selector-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: #334155;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .col-check-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .col-check-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: white;
+            border: 1.5px solid #cbd5e1;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #475569;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.15s;
+        }
+        .col-check-pill input {
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+        .col-check-pill.checked-ana { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+        .col-check-pill.checked-d63 { border-color: #7c3aed; background: #f5f3ff; color: #6d28d9; }
+        .col-check-pill.checked-sell { border-color: #16a34a; background: #f0fdf4; color: #15803d; }
+        .col-check-pill.checked-buy { border-color: #ea580c; background: #fff7ed; color: #c2410c; }
+        .col-check-pill.checked-other { border-color: #475569; background: #f8fafc; color: #1e293b; }
+        .col-check-pill.disabled-col { opacity: 0.45; cursor: not-allowed; background: #e2e8f0; }
 
         .preview-summary-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
-            padding: 12px 14px 8px;
+            padding: 10px 14px 8px;
             background: white;
             border-bottom: 1px solid #e2e8f0;
         }
         .summary-stat-card {
-            padding: 10px 8px;
+            padding: 8px 6px;
             border-radius: 12px;
             text-align: center;
             cursor: pointer;
             border: 2px solid transparent;
             transition: 0.15s;
         }
-        .summary-stat-card strong { display: block; font-size: 18px; font-weight: 900; }
-        .summary-stat-card span { font-size: 11px; font-weight: 800; text-transform: uppercase; }
+        .summary-stat-card strong { display: block; font-size: 17px; font-weight: 900; }
+        .summary-stat-card span { font-size: 10.5px; font-weight: 800; text-transform: uppercase; }
         .card-upd { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
         .card-new { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
         .card-same { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
@@ -88,58 +140,78 @@
             gap: 8px;
             flex-wrap: wrap;
         }
-        .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .filter-pills { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
         .filter-pill {
             border: 1px solid #cbd5e1;
             background: #f8fafc;
             color: #475569;
-            padding: 6px 11px;
+            padding: 5px 10px;
             border-radius: 20px;
             font-size: 11px;
             font-weight: 800;
             cursor: pointer;
         }
         .filter-pill.active { background: var(--primary); color: white; border-color: var(--primary); }
-        .col-safety-notice {
-            font-size: 11px;
-            color: #0f766e;
-            background: #f0fdfa;
-            border: 1px solid #99f6e4;
-            padding: 5px 10px;
+        .select-all-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--dark);
+            background: #f8fafc;
+            padding: 4px 10px;
             border-radius: 8px;
-            font-weight: 700;
+            border: 1px solid #cbd5e1;
         }
 
         .preview-body {
             flex: 1;
             overflow-y: auto;
-            padding: 12px 14px;
+            padding: 10px 14px;
         }
         .preview-item-card {
             background: white;
             border-radius: 13px;
-            padding: 12px;
-            margin-bottom: 9px;
+            padding: 11px 12px;
+            margin-bottom: 8px;
             border: 1px solid #e2e8f0;
             border-left: 5px solid var(--primary);
             box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            transition: 0.15s;
         }
         .preview-item-card.is-new { border-left-color: var(--success); }
         .preview-item-card.is-same { border-left-color: #94a3b8; opacity: 0.8; }
+        .preview-item-card.unchecked-row { opacity: 0.45; background: #f1f5f9; border-left-color: #cbd5e1; }
 
+        .row-check-wrap {
+            padding-top: 2px;
+            display: flex;
+            align-items: center;
+        }
+        .row-check-wrap input {
+            width: 19px;
+            height: 19px;
+            cursor: pointer;
+            accent-color: var(--success);
+        }
+        .p-item-main { flex: 1; min-width: 0; }
         .p-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-        .p-item-title { font-size: 14px; font-weight: 800; color: var(--dark); }
+        .p-item-title { font-size: 13.5px; font-weight: 800; color: var(--dark); }
         .p-item-sub { font-size: 11px; color: #64748b; margin-top: 2px; font-weight: 600; }
         .p-status-tag { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 12px; text-transform: uppercase; white-space: nowrap; }
         .tag-upd { background: #dbeafe; color: #1e40af; }
         .tag-new { background: #dcfce7; color: #166534; }
         .tag-same { background: #e2e8f0; color: #475569; }
 
-        .diff-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .diff-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
         .diff-badge {
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 800;
-            padding: 4px 9px;
+            padding: 3px 8px;
             border-radius: 8px;
             display: inline-flex;
             align-items: center;
@@ -157,7 +229,7 @@
         .progress-section {
             display: none;
             background: white;
-            padding: 14px 16px;
+            padding: 12px 16px;
             border-top: 1px solid #e2e8f0;
         }
         .progress-status-row {
@@ -205,7 +277,7 @@
         }
         .btn-cancel-modal {
             flex: 1;
-            padding: 14px;
+            padding: 13px;
             border-radius: 12px;
             border: 1px solid #cbd5e1;
             background: #f1f5f9;
@@ -215,8 +287,8 @@
             cursor: pointer;
         }
         .btn-confirm-modal {
-            flex: 1.5;
-            padding: 14px;
+            flex: 1.6;
+            padding: 13px;
             border-radius: 12px;
             border: none;
             background: var(--success);
@@ -249,7 +321,7 @@
         <div class="action-card">
             <i class="fas fa-file-excel" style="font-size: 40px; color: var(--success); margin-bottom: 10px;"></i>
             <h3>Excel Olarak İndir</h3>
-            <p style="font-size: 12px; color: #666;">Tüm ürünlerinizi (Kategori, Marka, Model, Kadro, Jant, Renk, Fiyat, <b>Ana Depo Stok</b> ve <b>Dükkan 63 Stok</b>) Excel tablosu olarak yedekleyin.</p>
+            <p style="font-size: 12px; color: #666;">Tüm ürünlerinizi (Ürün Kimliği, Kategori, Marka, Model, Kadro, Jant, Renk, Fiyat, <b>Ana Depo Stok</b> ve <b>Dükkan 63 Stok</b>) Excel tablosu olarak yedekleyin.</p>
             <button class="btn btn-export" onclick="exportToExcel()">
                 <i class="fas fa-download"></i> ŞİMDİKİ STOĞU İNDİR
             </button>
@@ -258,7 +330,7 @@
         <div class="action-card">
             <i class="fas fa-file-import" style="font-size: 40px; color: var(--info); margin-bottom: 10px;"></i>
             <h3>Excel'den Güvenli Ön İzlemeli Yükle</h3>
-            <p style="font-size: 12px; color: #666;">Dosya seçtiğinizde veritabanına hemen yazılmaz; önce değişecek ve yeni eklenecek ürünlerin <b>Ön İzleme Tablosu</b> açılır.</p>
+            <p style="font-size: 12px; color: #666;">Dosya seçtiğinizde veritabanına hemen yazılmaz; hangi <b>sütunların</b> ve hangi <b>ürünlerin</b> güncelleneceğini seçebileceğiniz Ön İzleme penceresi açılır.</p>
             <button class="btn btn-import" id="importBtn" onclick="document.getElementById('fileInput').click()">
                 <i class="fas fa-search-plus"></i> DOSYA SEÇ VE ÖN İZLE
             </button>
@@ -267,18 +339,51 @@
 
         <div class="info-box">
             <strong>⚠️ ÖNEMLİ NOT & GÜVENLİK KURALI:</strong><br>
-            • İndirilen Excel dosyasında <b>STOK ADEDİ</b> (Ana Depo) ve <b>DÜKKAN 63 STOK</b> sütunları ayrı ayrı yer alır.<br>
-            • Yüklediğiniz Excel dosyasında herhangi bir sütun (örneğin <b>DÜKKAN 63 STOK</b> veya <b>STOK ADEDİ</b>) mevcut değilse, sistem veritabanındaki mevcut stoğu <b>0 yapmaz, olduğu gibi korur</b>.<br>
-            • Ürün eşleştirmesi Kategori, Marka, Model, Renk, Kadro ve Jant birlikte kontrol edilerek yapılır.
+            • Ön İzleme ekranında <b>Ana Depo Stok</b>, <b>Dükkan 63 Stok</b>, <b>Satış Fiyatı</b>, <b>Alış Fiyatı</b>, <b>Barkod</b> ve <b>Yeni Ürün Ekleme</b> seçeneklerinden istediklerinizi açıp kapatabilirsiniz.<br>
+            • Ayrıca listedeki her ürünün solundaki onay kutusunu işaretleyerek veya kaldırarak sadece istediğiniz ürünlerin güncellenmesini sağlayabilirsiniz.
         </div>
     </div>
 
-    <!-- GÜVENLİ ÖN İZLEME VE İLERLEME MODALI -->
+    <!-- GÜVENLİ ÖN İZLEME VE SÜTUN/ÜRÜN SEÇİM MODALI -->
     <div id="excelPreviewModal" class="preview-modal-overlay">
         <div class="preview-modal-card">
             <div class="preview-header">
                 <h3><i class="fas fa-clipboard-check"></i> Excel Yükleme Ön İzlemesi</h3>
                 <button type="button" class="preview-close-btn" id="modalTopCloseBtn" onclick="closePreviewModal()">&times;</button>
+            </div>
+
+            <!-- HANGİ SÜTUNLARIN GÜNCELLENECEĞİNİ SEÇME PANELİ -->
+            <div class="column-selector-box">
+                <div class="column-selector-title">
+                    <span><i class="fas fa-sliders-h"></i> Güncellenecek Sütunları & İşlemleri Seçin:</span>
+                    <span id="colSafetyBanner" style="color:#0f766e; font-size:10.5px;"></span>
+                </div>
+                <div class="col-check-grid">
+                    <label class="col-check-pill checked-ana" id="lblColAna">
+                        <input type="checkbox" id="chkColAnaDepo" checked onchange="recalculatePlanFromRaw()">
+                        <span>Ana Depo Stok</span>
+                    </label>
+                    <label class="col-check-pill checked-d63" id="lblColD63">
+                        <input type="checkbox" id="chkColDukkan63" checked onchange="recalculatePlanFromRaw()">
+                        <span>Dükkan 63 Stok</span>
+                    </label>
+                    <label class="col-check-pill checked-sell" id="lblColSell">
+                        <input type="checkbox" id="chkColSell" checked onchange="recalculatePlanFromRaw()">
+                        <span>Satış Fiyatı</span>
+                    </label>
+                    <label class="col-check-pill checked-buy" id="lblColBuy">
+                        <input type="checkbox" id="chkColBuy" checked onchange="recalculatePlanFromRaw()">
+                        <span>Alış Fiyatı</span>
+                    </label>
+                    <label class="col-check-pill checked-other" id="lblColBarcode">
+                        <input type="checkbox" id="chkColBarcode" checked onchange="recalculatePlanFromRaw()">
+                        <span>Barkod</span>
+                    </label>
+                    <label class="col-check-pill checked-sell" id="lblColAllowNew">
+                        <input type="checkbox" id="chkAllowNewProducts" checked onchange="recalculatePlanFromRaw()">
+                        <span>Yeni Ürünleri Ekle</span>
+                    </label>
+                </div>
             </div>
 
             <div class="preview-summary-grid">
@@ -299,11 +404,14 @@
             <div class="preview-toolbar">
                 <div class="filter-pills">
                     <button type="button" class="filter-pill active" id="pillChangedAndNew" onclick="setPreviewFilter('changed_and_new')">Değişen & Yeni (<span id="pillCountAction">0</span>)</button>
-                    <button type="button" class="filter-pill" id="pillChanged" onclick="setPreviewFilter('changed')">Sadece Güncellenecek</button>
-                    <button type="button" class="filter-pill" id="pillNew" onclick="setPreviewFilter('new')">Sadece Yeni</button>
+                    <button type="button" class="filter-pill" id="pillChanged" onclick="setPreviewFilter('changed')">Güncellenecek</button>
+                    <button type="button" class="filter-pill" id="pillNew" onclick="setPreviewFilter('new')">Yeni Ürünler</button>
                     <button type="button" class="filter-pill" id="pillUnchanged" onclick="setPreviewFilter('unchanged')">Değişmeyenler</button>
                 </div>
-                <div id="colSafetyBanner" class="col-safety-notice"></div>
+                <label class="select-all-bar" id="selectAllBarWrap">
+                    <input type="checkbox" id="chkToggleAllVisible" checked onchange="toggleAllVisibleRows(this.checked)">
+                    <span>Listedekilerin Tümü</span>
+                </label>
             </div>
 
             <div id="previewListContainer" class="preview-body"></div>
@@ -324,7 +432,7 @@
                     <i class="fas fa-times"></i> Vazgeç
                 </button>
                 <button type="button" class="btn-confirm-modal" id="confirmApplyBtn" onclick="executeConfirmedImport()">
-                    <i class="fas fa-check-circle"></i> Onayla ve Güncelle
+                    <i class="fas fa-check-circle"></i> Seçilenleri Güncelle (0)
                 </button>
             </div>
         </div>
@@ -395,9 +503,11 @@
         mountOfflineBanner(db);
 
         let allProducts = [];
+        let lastUploadedRows = [];
+        let lastUploadedCols = {};
         let pendingPlan = { toUpdate: [], toCreate: [], unchanged: [], detectedCols: {} };
+        let excludedRowIds = new Set(); // Kullanıcının işaretini kaldırdığı satırlar
         let currentPreviewFilter = 'changed_and_new';
-        let importFinished = false;
 
         watchAuthOfflineSafe(auth, user => {
             onValueWithCache(db, 'products', snap => {
@@ -411,9 +521,18 @@
             return s || fallback;
         }
 
-        // --- EXCEL İNDİRME (DÜKKAN 63 STOK SÜTUNU DAHİL) ---
+        // Boş, "-", "Yok", undefined değerleri aynı kabul eden akıllı normalizasyon
+        // (Örn: Akülü araba, Scooter ve Aksesuarlarda wheel/frame alanı veritabanında undefined iken Excel'e "-" olarak iner)
+        function normEmptyOrDash(v) {
+            const s = cleanCellText(v, "").toLocaleLowerCase('tr-TR');
+            if (!s || s === "-" || s === "yok" || s === "null" || s === "undefined") return "-";
+            return s.replace(/["']/g, "").trim();
+        }
+
+        // --- EXCEL İNDİRME (ÜRÜN KİMLİĞİ & DÜKKAN 63 STOK SÜTUNU DAHİL) ---
         window.exportToExcel = () => {
             const excelData = allProducts.map(p => ({
+                "ÜRÜN KODU": p.key || "",
                 "KATEGORİ": p.product_type || "Bisiklet",
                 "MARKA": p.brand || "",
                 "MODEL": p.model || "",
@@ -432,7 +551,7 @@
             XLSX.writeFile(wb, `AnkaraMotor_Stok_${new Date().toLocaleDateString('tr-TR')}.xlsx`);
         };
 
-        // --- SÜTUN TESPİT YARDIMCISI (Başlık varyasyonlarına ve eksik sütunlara karşı güvenli) ---
+        // --- SÜTUN TESPİT YARDIMCISI ---
         function buildHeaderMap(sheet) {
             const rowsAsArrays = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: undefined });
             const headerRow = Array.isArray(rowsAsArrays[0]) ? rowsAsArrays[0] : [];
@@ -454,7 +573,7 @@
             return null;
         }
 
-        // --- EXCEL DOSYASI SEÇİLDİĞİNDE: VERİTABANINA YAZMADAN ANALİZ ET VE ÖN İZLEME MODALINI AÇ ---
+        // --- EXCEL DOSYASI SEÇİLDİĞİNDE ---
         window.importFromExcel = (event) => {
             const file = event.target.files[0];
             if (!file) return;
@@ -473,22 +592,22 @@
                         return;
                     }
 
-                    const colKategori = findMatchingHeader(normMap, ["KATEGORİ", "KATEGORI"]);
-                    const colMarka = findMatchingHeader(normMap, ["MARKA"]);
-                    const colModel = findMatchingHeader(normMap, ["MODEL"]);
-                    const colKadro = findMatchingHeader(normMap, ["KADRO"]);
-                    const colRenk = findMatchingHeader(normMap, ["RENK"]);
-                    const colJant = findMatchingHeader(normMap, ["JANT"]);
-                    const colBarkod = findMatchingHeader(normMap, ["BARKOD"]);
-                    const colAlis = findMatchingHeader(normMap, ["ALIŞ FİYATI", "ALIS FIYATI", "ALIŞ"]);
-                    const colSatis = findMatchingHeader(normMap, ["SATIŞ FİYATI", "SATIS FIYATI", "SATIŞ"]);
-                    const colAnaDepo = findMatchingHeader(normMap, ["STOK ADEDİ", "STOK ADEDI", "ANA DEPO STOK", "ANA DEPO", "STOK"]);
-                    const colDukkan63 = findMatchingHeader(normMap, ["DÜKKAN 63 STOK", "DUKKAN 63 STOK", "DÜKKAN 63", "DUKKAN 63"]);
+                    const cols = {
+                        colKey: findMatchingHeader(normMap, ["ÜRÜN KODU", "URUN KODU", "ID", "KEY"]),
+                        colKategori: findMatchingHeader(normMap, ["KATEGORİ", "KATEGORI"]),
+                        colMarka: findMatchingHeader(normMap, ["MARKA"]),
+                        colModel: findMatchingHeader(normMap, ["MODEL"]),
+                        colKadro: findMatchingHeader(normMap, ["KADRO"]),
+                        colRenk: findMatchingHeader(normMap, ["RENK"]),
+                        colJant: findMatchingHeader(normMap, ["JANT"]),
+                        colBarkod: findMatchingHeader(normMap, ["BARKOD"]),
+                        colAlis: findMatchingHeader(normMap, ["ALIŞ FİYATI", "ALIS FIYATI", "ALIŞ"]),
+                        colSatis: findMatchingHeader(normMap, ["SATIŞ FİYATI", "SATIS FIYATI", "SATIŞ"]),
+                        colAnaDepo: findMatchingHeader(normMap, ["STOK ADEDİ", "STOK ADEDI", "ANA DEPO STOK", "ANA DEPO", "STOK"]),
+                        colDukkan63: findMatchingHeader(normMap, ["DÜKKAN 63 STOK", "DUKKAN 63 STOK", "DÜKKAN 63", "DUKKAN 63"])
+                    };
 
-                    analyzeExcelAndOpenModal(json, {
-                        colKategori, colMarka, colModel, colKadro, colRenk, colJant,
-                        colBarkod, colAlis, colSatis, colAnaDepo, colDukkan63
-                    });
+                    analyzeExcelAndOpenModal(json, cols);
                 } catch (err) {
                     alert("Excel analiz hatası: " + err.message);
                 } finally {
@@ -498,50 +617,143 @@
             reader.readAsArrayBuffer(file);
         };
 
+        // --- AKILLI ÜRÜN EŞLEŞTİRİCİ ---
+        // 1. Önce ÜRÜN KODU (Firebase key) varsa doğrudan eşleştirir.
+        // 2. Yoksa Kategori + Marka + Model + Renk eşleşmesine bakar:
+        //    - Bisiklet dışındaki ürünlerde (Akülü, Scooter, Aksesuar) veritabanında wheel/frame undefined iken Excel'de "-" yazdığı için ikisini de "-" olarak eşitler.
+        //    - Ayrıca veritabanında wheel alanı boş/undefined olup Excel'de "-" veya "26" olan kayıtları da kaçırmaz.
+        function findExistingProductForRow(row, cols, productType, brand, model, color, frame, wheel) {
+            if (cols.colKey && row[cols.colKey]) {
+                const keyVal = cleanCellText(row[cols.colKey], "");
+                if (keyVal) {
+                    const byKey = allProducts.find(p => p.key === keyVal);
+                    if (byKey) return byKey;
+                }
+            }
+
+            const nType = cleanCellText(productType, "Bisiklet").toLocaleLowerCase('tr-TR');
+            const nBrand = cleanCellText(brand, "").toLocaleLowerCase('tr-TR');
+            const nModel = cleanCellText(model, "").toLocaleLowerCase('tr-TR');
+            const nColor = cleanCellText(color, "").toLocaleLowerCase('tr-TR');
+            const nFrame = normEmptyOrDash(frame);
+            const nWheel = normEmptyOrDash(wheel);
+
+            // 1. Tam eşleşme (boş ve "-" normalize edilmiş halde)
+            const exact = allProducts.find(p => {
+                const pType = cleanCellText(p.product_type, "Bisiklet").toLocaleLowerCase('tr-TR');
+                const pBrand = cleanCellText(p.brand, "").toLocaleLowerCase('tr-TR');
+                const pModel = cleanCellText(p.model, "").toLocaleLowerCase('tr-TR');
+                const pColor = cleanCellText(p.color, "").toLocaleLowerCase('tr-TR');
+                if (pType !== nType || pBrand !== nBrand || pModel !== nModel || pColor !== nColor) return false;
+
+                // Bisiklet dışı kategorilerde (Akülü, Scooter, Aksesuar) Kadro ve Jant kullanılmaz
+                if (pType !== "bisiklet") return true;
+
+                const pFrame = normEmptyOrDash(p.frame);
+                const pWheel = normEmptyOrDash(p.wheel);
+                return pFrame === nFrame && pWheel === nWheel;
+            });
+            if (exact) return exact;
+
+            // 2. Esnek eşleşme: Aynı Marka + Model + Renk + Kadro olup veritabanında Jant veya Kategori eksik girilmiş ürünler
+            const fallback = allProducts.find(p => {
+                const pBrand = cleanCellText(p.brand, "").toLocaleLowerCase('tr-TR');
+                const pModel = cleanCellText(p.model, "").toLocaleLowerCase('tr-TR');
+                const pColor = cleanCellText(p.color, "").toLocaleLowerCase('tr-TR');
+                if (pBrand !== nBrand || pModel !== nModel || pColor !== nColor) return false;
+                const pFrame = normEmptyOrDash(p.frame);
+                const pWheel = normEmptyOrDash(p.wheel);
+                if (pFrame === nFrame && (pWheel === nWheel || pWheel === "-" || nWheel === "-")) return true;
+                return false;
+            });
+            return fallback || null;
+        }
+
+        function syncColumnCheckboxStyles(cols) {
+            const map = [
+                { id: 'chkColAnaDepo', lbl: 'lblColAna', cls: 'checked-ana', hasCol: Boolean(cols.colAnaDepo) },
+                { id: 'chkColDukkan63', lbl: 'lblColD63', cls: 'checked-d63', hasCol: Boolean(cols.colDukkan63) },
+                { id: 'chkColSell', lbl: 'lblColSell', cls: 'checked-sell', hasCol: Boolean(cols.colSatis) },
+                { id: 'chkColBuy', lbl: 'lblColBuy', cls: 'checked-buy', hasCol: Boolean(cols.colAlis) },
+                { id: 'chkColBarcode', lbl: 'lblColBarcode', cls: 'checked-other', hasCol: Boolean(cols.colBarkod) },
+                { id: 'chkAllowNewProducts', lbl: 'lblColAllowNew', cls: 'checked-sell', hasCol: true }
+            ];
+            map.forEach(m => {
+                const chk = document.getElementById(m.id);
+                const lbl = document.getElementById(m.lbl);
+                if (!chk || !lbl) return;
+                if (!m.hasCol) {
+                    chk.checked = false;
+                    chk.disabled = true;
+                    lbl.className = 'col-check-pill disabled-col';
+                } else {
+                    chk.disabled = false;
+                    lbl.className = chk.checked ? `col-check-pill ${m.cls}` : 'col-check-pill';
+                }
+            });
+        }
+
         window.analyzeExcelAndOpenModal = (rows, cols) => {
+            lastUploadedRows = rows;
+            lastUploadedCols = cols;
+            excludedRowIds = new Set();
+
+            // Sütunların Excel'de varlığına göre varsayılan checkbox durumlarını ayarla
+            document.getElementById('chkColAnaDepo').checked = Boolean(cols.colAnaDepo);
+            document.getElementById('chkColDukkan63').checked = Boolean(cols.colDukkan63);
+            document.getElementById('chkColSell').checked = Boolean(cols.colSatis);
+            document.getElementById('chkColBuy').checked = Boolean(cols.colAlis);
+            document.getElementById('chkColBarcode').checked = Boolean(cols.colBarkod);
+            document.getElementById('chkAllowNewProducts').checked = true;
+
+            recalculatePlanFromRaw(true);
+            document.getElementById('excelPreviewModal').style.display = 'flex';
+        };
+
+        window.recalculatePlanFromRaw = (isInitialOpen = false) => {
+            const rows = lastUploadedRows;
+            const cols = lastUploadedCols;
+            syncColumnCheckboxStyles(cols);
+
+            const applyAnaDepo = Boolean(cols.colAnaDepo) && document.getElementById('chkColAnaDepo').checked;
+            const applyDukkan63 = Boolean(cols.colDukkan63) && document.getElementById('chkColDukkan63').checked;
+            const applySell = Boolean(cols.colSatis) && document.getElementById('chkColSell').checked;
+            const applyBuy = Boolean(cols.colAlis) && document.getElementById('chkColBuy').checked;
+            const applyBarcode = Boolean(cols.colBarkod) && document.getElementById('chkColBarcode').checked;
+            const allowNew = document.getElementById('chkAllowNewProducts').checked;
+
             const toUpdate = [];
             const toCreate = [];
             const unchanged = [];
 
-            const hasAnaDepoCol = Boolean(cols.colAnaDepo);
-            const hasDukkan63Col = Boolean(cols.colDukkan63);
-            const hasAlisCol = Boolean(cols.colAlis);
-            const hasSatisCol = Boolean(cols.colSatis);
-            const hasBarkodCol = Boolean(cols.colBarkod);
-
-            for (const row of rows) {
+            for (let idx = 0; idx < rows.length; idx++) {
+                const row = rows[idx];
                 const productType = cleanCellText(cols.colKategori ? row[cols.colKategori] : row["KATEGORİ"], "Bisiklet");
                 const brand = cleanCellText(cols.colMarka ? row[cols.colMarka] : row["MARKA"], "");
                 const model = cleanCellText(cols.colModel ? row[cols.colModel] : row["MODEL"], "");
                 const frame = cleanCellText(cols.colKadro ? row[cols.colKadro] : row["KADRO"], "-");
                 const color = cleanCellText(cols.colRenk ? row[cols.colRenk] : row["RENK"], "");
-                const wheel = cleanCellText(cols.colJant ? row[cols.colJant] : row["JANT"], "26");
+                const wheel = cleanCellText(cols.colJant ? row[cols.colJant] : row["JANT"], "-");
 
                 if (!brand && !model) continue;
 
-                const existing = allProducts.find(p =>
-                    (p.product_type || "Bisiklet").toLowerCase() === productType.toLowerCase() &&
-                    cleanCellText(p.brand).toLowerCase() === brand.toLowerCase() &&
-                    cleanCellText(p.model).toLowerCase() === model.toLowerCase() &&
-                    cleanCellText(p.color).toLowerCase() === color.toLowerCase() &&
-                    cleanCellText(p.frame, "-").toLowerCase() === frame.toLowerCase() &&
-                    cleanCellText(p.wheel, "26").toLowerCase() === wheel.toLowerCase()
-                );
+                const existing = findExistingProductForRow(row, cols, productType, brand, model, color, frame, wheel);
 
-                const rowHasAnaVal = hasAnaDepoCol && row[cols.colAnaDepo] !== undefined && row[cols.colAnaDepo] !== "";
-                const rowHasD63Val = hasDukkan63Col && row[cols.colDukkan63] !== undefined && row[cols.colDukkan63] !== "";
-                const rowHasBuyVal = hasAlisCol && row[cols.colAlis] !== undefined && row[cols.colAlis] !== "";
-                const rowHasSellVal = hasSatisCol && row[cols.colSatis] !== undefined && row[cols.colSatis] !== "";
-                const rowHasBarcodeVal = hasBarkodCol && row[cols.colBarkod] !== undefined && String(row[cols.colBarkod]).trim() !== "";
+                const rowHasAnaVal = applyAnaDepo && row[cols.colAnaDepo] !== undefined && row[cols.colAnaDepo] !== "";
+                const rowHasD63Val = applyDukkan63 && row[cols.colDukkan63] !== undefined && row[cols.colDukkan63] !== "";
+                const rowHasBuyVal = applyBuy && row[cols.colAlis] !== undefined && row[cols.colAlis] !== "";
+                const rowHasSellVal = applySell && row[cols.colSatis] !== undefined && row[cols.colSatis] !== "";
+                const rowHasBarcodeVal = applyBarcode && row[cols.colBarkod] !== undefined && String(row[cols.colBarkod]).trim() !== "";
 
                 if (existing) {
+                    const rowId = `UPD_${existing.key}`;
                     const oldAna = parseInt(existing.stock) || 0;
                     const oldD63 = parseInt(existing.stock_dukkan63) || 0;
                     const oldBuy = parseFloat(existing.buy_price) || 0;
                     const oldSell = parseFloat(existing.sell_price) || 0;
                     const oldBarcode = cleanCellText(existing.barcode, "-");
 
-                    // GÜVENLİK KURALI: Sütun Excel'de yoksa veya hücre boşsa veritabanındaki mevcut değeri koru!
+                    // Seçilmeyen veya Excel'de olmayan sütunların veritabanındaki mevcut değerini koru
                     const newAna = rowHasAnaVal ? (parseInt(row[cols.colAnaDepo]) || 0) : oldAna;
                     const newD63 = rowHasD63Val ? (parseInt(row[cols.colDukkan63]) || 0) : oldD63;
                     const newBuy = rowHasBuyVal ? (parseFloat(row[cols.colAlis]) || 0) : oldBuy;
@@ -549,69 +761,73 @@
                     const newBarcode = rowHasBarcodeVal ? cleanCellText(row[cols.colBarkod], "-") : oldBarcode;
 
                     const diffs = [];
-                    if (newAna !== oldAna) {
+                    if (applyAnaDepo && newAna !== oldAna) {
                         diffs.push({ type: 'ana', label: 'Ana Depo', oldText: String(oldAna), newText: String(newAna) });
                     }
-                    if (newD63 !== oldD63) {
+                    if (applyDukkan63 && newD63 !== oldD63) {
                         diffs.push({ type: 'd63', label: 'Dükkan 63', oldText: String(oldD63), newText: String(newD63) });
                     }
-                    if (Math.abs(newSell - oldSell) > 0.001) {
+                    if (applySell && Math.abs(newSell - oldSell) > 0.001) {
                         diffs.push({ type: 'sell', label: 'Satış', oldText: `${oldSell.toLocaleString('tr-TR')} ₺`, newText: `${newSell.toLocaleString('tr-TR')} ₺` });
                     }
-                    if (Math.abs(newBuy - oldBuy) > 0.001) {
+                    if (applyBuy && Math.abs(newBuy - oldBuy) > 0.001) {
                         diffs.push({ type: 'buy', label: 'Alış', oldText: `${oldBuy.toLocaleString('tr-TR')} ₺`, newText: `${newBuy.toLocaleString('tr-TR')} ₺` });
                     }
-                    if (newBarcode !== oldBarcode) {
+                    if (applyBarcode && newBarcode !== oldBarcode) {
                         diffs.push({ type: 'other', label: 'Barkod', oldText: oldBarcode, newText: newBarcode });
                     }
 
-                    const updatedPayload = {
-                        ...existing,
-                        product_type: existing.product_type || productType,
-                        brand: existing.brand || brand,
-                        model: existing.model || model,
-                        color: existing.color || color,
-                        frame: existing.frame || frame,
-                        wheel: existing.wheel || wheel,
-                        barcode: newBarcode,
-                        buy_price: newBuy,
-                        sell_price: newSell,
-                        stock: newAna,
-                        stock_quantity: newAna,
-                        stock_dukkan63: newD63
-                    };
-                    delete updatedPayload.key;
+                    // Sadece seçili ve değişen alanları içeren kısmi (partial) güncelleme paketi
+                    const updateFields = {};
+                    if (applyAnaDepo && newAna !== oldAna) { updateFields.stock = newAna; updateFields.stock_quantity = newAna; }
+                    if (applyDukkan63 && newD63 !== oldD63) { updateFields.stock_dukkan63 = newD63; }
+                    if (applySell && Math.abs(newSell - oldSell) > 0.001) { updateFields.sell_price = newSell; }
+                    if (applyBuy && Math.abs(newBuy - oldBuy) > 0.001) { updateFields.buy_price = newBuy; }
+                    if (applyBarcode && newBarcode !== oldBarcode) { updateFields.barcode = newBarcode; }
 
                     if (diffs.length > 0) {
                         toUpdate.push({
+                            rowId,
                             key: existing.key,
-                            brand, model, color, frame, wheel, productType,
+                            brand: existing.brand || brand,
+                            model: existing.model || model,
+                            color: existing.color || color,
+                            frame: existing.frame || frame,
+                            wheel: existing.wheel || wheel,
+                            productType: existing.product_type || productType,
                             diffs,
-                            payload: updatedPayload
+                            updateFields
                         });
                     } else {
                         unchanged.push({
+                            rowId,
                             key: existing.key,
-                            brand, model, color, frame, wheel, productType,
+                            brand: existing.brand || brand,
+                            model: existing.model || model,
+                            color: existing.color || color,
+                            frame: existing.frame || frame,
+                            wheel: existing.wheel || wheel,
+                            productType: existing.product_type || productType,
                             stock: oldAna,
                             stock_dukkan63: oldD63,
                             sell_price: oldSell
                         });
                     }
-                } else {
-                    const newAna = rowHasAnaVal ? (parseInt(row[cols.colAnaDepo]) || 0) : 0;
-                    const newD63 = rowHasD63Val ? (parseInt(row[cols.colDukkan63]) || 0) : 0;
-                    const newBuy = rowHasBuyVal ? (parseFloat(row[cols.colAlis]) || 0) : 0;
-                    const newSell = rowHasSellVal ? (parseFloat(row[cols.colSatis]) || 0) : 0;
-                    const newBarcode = rowHasBarcodeVal ? cleanCellText(row[cols.colBarkod], "-") : "-";
+                } else if (allowNew) {
+                    const rowId = `NEW_${idx}`;
+                    const newAna = (cols.colAnaDepo && row[cols.colAnaDepo] !== undefined && row[cols.colAnaDepo] !== "") ? (parseInt(row[cols.colAnaDepo]) || 0) : 0;
+                    const newD63 = (cols.colDukkan63 && row[cols.colDukkan63] !== undefined && row[cols.colDukkan63] !== "") ? (parseInt(row[cols.colDukkan63]) || 0) : 0;
+                    const newBuy = (cols.colAlis && row[cols.colAlis] !== undefined && row[cols.colAlis] !== "") ? (parseFloat(row[cols.colAlis]) || 0) : 0;
+                    const newSell = (cols.colSatis && row[cols.colSatis] !== undefined && row[cols.colSatis] !== "") ? (parseFloat(row[cols.colSatis]) || 0) : 0;
+                    const newBarcode = (cols.colBarkod && row[cols.colBarkod] !== undefined) ? cleanCellText(row[cols.colBarkod], "-") : "-";
 
                     const createPayload = {
                         product_type: productType,
                         brand,
                         model,
                         color,
-                        frame,
-                        wheel,
+                        frame: productType === "Bisiklet" ? frame : "-",
+                        wheel: productType === "Bisiklet" ? (wheel === "-" ? "26" : wheel) : "-",
                         barcode: newBarcode,
                         buy_price: newBuy,
                         sell_price: newSell,
@@ -621,6 +837,7 @@
                     };
 
                     toCreate.push({
+                        rowId,
                         brand, model, color, frame, wheel, productType,
                         payload: createPayload,
                         diffs: [
@@ -632,8 +849,7 @@
                 }
             }
 
-            pendingPlan = { toUpdate, toCreate, unchanged, detectedCols: { hasAnaDepoCol, hasDukkan63Col } };
-            importFinished = false;
+            pendingPlan = { toUpdate, toCreate, unchanged };
 
             document.getElementById('sumUpdCount').innerText = toUpdate.length;
             document.getElementById('sumNewCount').innerText = toCreate.length;
@@ -641,29 +857,62 @@
             document.getElementById('pillCountAction').innerText = toUpdate.length + toCreate.length;
 
             const safetyBanner = document.getElementById('colSafetyBanner');
-            if (!hasDukkan63Col && hasAnaDepoCol) {
+            if (!cols.colDukkan63 && cols.colAnaDepo) {
                 safetyBanner.innerHTML = `<i class="fas fa-shield-alt"></i> Dükkan 63 sütunu yok → Mevcut Dükkan 63 stokları korunuyor`;
-            } else if (!hasAnaDepoCol && hasDukkan63Col) {
+            } else if (!cols.colAnaDepo && cols.colDukkan63) {
                 safetyBanner.innerHTML = `<i class="fas fa-shield-alt"></i> Ana Depo sütunu yok → Mevcut Ana Depo stokları korunuyor`;
-            } else if (!hasAnaDepoCol && !hasDukkan63Col) {
-                safetyBanner.innerHTML = `<i class="fas fa-shield-alt"></i> Stok sütunları yok → Mevcut stoklar korunuyor`;
             } else {
-                safetyBanner.innerHTML = `<i class="fas fa-check-double"></i> Ana Depo + Dükkan 63 sütunları algılandı`;
+                safetyBanner.innerHTML = `<i class="fas fa-shield-alt"></i> İşareti kaldırılan sütunlara dokunulmaz`;
             }
 
-            document.getElementById('progressSection').style.display = 'none';
-            document.getElementById('resultSummaryBanner').style.display = 'none';
-            document.getElementById('progressFill').style.width = '0%';
-            const confirmBtn = document.getElementById('confirmApplyBtn');
-            const cancelBtn = document.getElementById('cancelPreviewBtn');
-            cancelBtn.innerHTML = `<i class="fas fa-times"></i> Vazgeç`;
-            cancelBtn.disabled = false;
-            confirmBtn.style.display = 'flex';
-            confirmBtn.disabled = (toUpdate.length + toCreate.length === 0);
-            confirmBtn.innerHTML = `<i class="fas fa-check-circle"></i> Onayla ve Güncelle (${toUpdate.length + toCreate.length})`;
+            if (isInitialOpen) {
+                document.getElementById('progressSection').style.display = 'none';
+                document.getElementById('resultSummaryBanner').style.display = 'none';
+                document.getElementById('progressFill').style.width = '0%';
+                const cancelBtn = document.getElementById('cancelPreviewBtn');
+                cancelBtn.innerHTML = `<i class="fas fa-times"></i> Vazgeç`;
+                cancelBtn.disabled = false;
+                setPreviewFilter((toUpdate.length + toCreate.length) > 0 ? 'changed_and_new' : 'unchanged');
+            } else {
+                renderPreviewItems();
+            }
+            updateConfirmButtonCount();
+        };
 
-            setPreviewFilter((toUpdate.length + toCreate.length) > 0 ? 'changed_and_new' : 'unchanged');
-            document.getElementById('excelPreviewModal').style.display = 'flex';
+        function getSelectedOperations() {
+            const upd = pendingPlan.toUpdate.filter(u => !excludedRowIds.has(u.rowId));
+            const crt = pendingPlan.toCreate.filter(c => !excludedRowIds.has(c.rowId));
+            return { upd, crt, total: upd.length + crt.length };
+        }
+
+        function updateConfirmButtonCount() {
+            const confirmBtn = document.getElementById('confirmApplyBtn');
+            const { total } = getSelectedOperations();
+            confirmBtn.style.display = 'flex';
+            confirmBtn.disabled = (total === 0);
+            confirmBtn.innerHTML = `<i class="fas fa-check-circle"></i> Seçilenleri Güncelle (${total})`;
+        }
+
+        window.toggleRowSelection = (rowId, isChecked) => {
+            if (isChecked) excludedRowIds.delete(rowId);
+            else excludedRowIds.add(rowId);
+            const cardEl = document.getElementById(`pcard_${rowId}`);
+            if (cardEl) {
+                if (isChecked) cardEl.classList.remove('unchecked-row');
+                else cardEl.classList.add('unchecked-row');
+            }
+            updateConfirmButtonCount();
+        };
+
+        window.toggleAllVisibleRows = (isChecked) => {
+            const list = getCurrentFilteredList();
+            list.forEach(item => {
+                if (item._kind === 'same') return;
+                if (isChecked) excludedRowIds.delete(item.rowId);
+                else excludedRowIds.add(item.rowId);
+            });
+            renderPreviewItems();
+            updateConfirmButtonCount();
         };
 
         window.setPreviewFilter = (filterKey) => {
@@ -672,40 +921,50 @@
             document.getElementById('pillChanged').className = filterKey === 'changed' ? 'filter-pill active' : 'filter-pill';
             document.getElementById('pillNew').className = filterKey === 'new' ? 'filter-pill active' : 'filter-pill';
             document.getElementById('pillUnchanged').className = filterKey === 'unchanged' ? 'filter-pill active' : 'filter-pill';
+            document.getElementById('selectAllBarWrap').style.display = filterKey === 'unchanged' ? 'none' : 'inline-flex';
             renderPreviewItems();
         };
+
+        function getCurrentFilteredList() {
+            if (currentPreviewFilter === 'changed_and_new') {
+                return [
+                    ...pendingPlan.toUpdate.map(x => ({ ...x, _kind: 'upd' })),
+                    ...pendingPlan.toCreate.map(x => ({ ...x, _kind: 'new' }))
+                ];
+            } else if (currentPreviewFilter === 'changed') {
+                return pendingPlan.toUpdate.map(x => ({ ...x, _kind: 'upd' }));
+            } else if (currentPreviewFilter === 'new') {
+                return pendingPlan.toCreate.map(x => ({ ...x, _kind: 'new' }));
+            }
+            return pendingPlan.unchanged.map(x => ({ ...x, _kind: 'same' }));
+        }
 
         function renderPreviewItems() {
             const container = document.getElementById('previewListContainer');
             container.innerHTML = "";
 
-            let list = [];
-            if (currentPreviewFilter === 'changed_and_new') {
-                list = [
-                    ...pendingPlan.toUpdate.map(x => ({ ...x, _kind: 'upd' })),
-                    ...pendingPlan.toCreate.map(x => ({ ...x, _kind: 'new' }))
-                ];
-            } else if (currentPreviewFilter === 'changed') {
-                list = pendingPlan.toUpdate.map(x => ({ ...x, _kind: 'upd' }));
-            } else if (currentPreviewFilter === 'new') {
-                list = pendingPlan.toCreate.map(x => ({ ...x, _kind: 'new' }));
-            } else {
-                list = pendingPlan.unchanged.map(x => ({ ...x, _kind: 'same' }));
-            }
+            const list = getCurrentFilteredList();
+            const actionableInList = list.filter(x => x._kind !== 'same');
+            const allChecked = actionableInList.length > 0 && actionableInList.every(x => !excludedRowIds.has(x.rowId));
+            const toggleAllChk = document.getElementById('chkToggleAllVisible');
+            if (toggleAllChk) toggleAllChk.checked = allChecked;
 
             if (list.length === 0) {
                 container.innerHTML = `<div style="text-align:center; padding:35px 15px; color:#64748b; font-weight:bold;">
                     <i class="fas fa-check-circle" style="font-size:32px; color:#94a3b8; display:block; margin-bottom:8px;"></i>
-                    Bu filtrede görüntülenecek ürün bulunmuyor.
+                    Seçili sütunlara göre bu sekmede değişen ürün bulunmuyor.
                 </div>`;
                 return;
             }
 
             const frag = document.createDocumentFragment();
             list.forEach(item => {
+                const isSelected = !excludedRowIds.has(item.rowId);
                 const card = document.createElement('div');
                 const kindClass = item._kind === 'new' ? 'is-new' : (item._kind === 'same' ? 'is-same' : '');
-                card.className = `preview-item-card ${kindClass}`;
+                const uncheckClass = (item._kind !== 'same' && !isSelected) ? 'unchecked-row' : '';
+                card.className = `preview-item-card ${kindClass} ${uncheckClass}`;
+                card.id = `pcard_${item.rowId}`;
 
                 const tagHtml = item._kind === 'upd'
                     ? `<span class="p-status-tag tag-upd">Güncellenecek</span>`
@@ -735,15 +994,24 @@
                     badgesHtml = `<div class="diff-badges">${bList}</div>`;
                 }
 
+                const checkHtml = item._kind !== 'same'
+                    ? `<div class="row-check-wrap">
+                        <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleRowSelection('${item.rowId}', this.checked)" title="Bu ürünü güncellemeye dahil et">
+                       </div>`
+                    : '';
+
                 card.innerHTML = `
-                    <div class="p-item-top">
-                        <div>
-                            <div class="p-item-title">${item.brand || ''} ${item.model || ''}</div>
-                            <div class="p-item-sub">${item.color || '-'} • Kadro: ${item.frame || '-'} • Jant: ${item.wheel || '-'}"</div>
+                    ${checkHtml}
+                    <div class="p-item-main">
+                        <div class="p-item-top">
+                            <div>
+                                <div class="p-item-title">${item.brand || ''} ${item.model || ''}</div>
+                                <div class="p-item-sub">${item.productType || 'Bisiklet'} • ${item.color || '-'} • Kadro: ${item.frame || '-'} • Jant: ${item.wheel || '-'}</div>
+                            </div>
+                            ${tagHtml}
                         </div>
-                        ${tagHtml}
+                        ${badgesHtml}
                     </div>
-                    ${badgesHtml}
                 `;
                 frag.appendChild(card);
             });
@@ -755,8 +1023,8 @@
         };
 
         window.executeConfirmedImport = async () => {
-            const totalOps = pendingPlan.toUpdate.length + pendingPlan.toCreate.length;
-            if (totalOps === 0) return;
+            const { upd, crt, total } = getSelectedOperations();
+            if (total === 0) return;
 
             const confirmBtn = document.getElementById('confirmApplyBtn');
             const cancelBtn = document.getElementById('cancelPreviewBtn');
@@ -775,8 +1043,8 @@
 
             const nowTs = Date.now();
             const ops = [
-                ...pendingPlan.toUpdate.map(u => ({ mode: 'update', key: u.key, data: { ...u.payload, lastUpdated: nowTs } })),
-                ...pendingPlan.toCreate.map(c => {
+                ...upd.map(u => ({ mode: 'update', key: u.key, data: { ...u.updateFields, lastUpdated: nowTs } })),
+                ...crt.map(c => {
                     const newKey = push(ref(db, 'products')).key;
                     return { mode: 'create', key: newKey, data: { ...c.payload, createdAt: nowTs, lastUpdated: nowTs } };
                 })
@@ -789,24 +1057,23 @@
                 for (let i = 0; i < ops.length; i++) {
                     const op = ops[i];
                     await update(ref(db, `products/${op.key}`), op.data);
-                    cachedProds[op.key] = op.data;
+                    cachedProds[op.key] = { ...(cachedProds[op.key] || {}), ...op.data };
                     completed++;
-                    const pct = Math.round((completed / totalOps) * 100);
-                    progText.innerHTML = `<i class="fas fa-sync-alt fa-spin"></i> Güncelleniyor: ${completed} / ${totalOps}...`;
+                    const pct = Math.round((completed / total) * 100);
+                    progText.innerHTML = `<i class="fas fa-sync-alt fa-spin"></i> Güncelleniyor: ${completed} / ${total}...`;
                     progPct.innerText = `${pct}%`;
                     progFill.style.width = `${pct}%`;
                 }
 
                 setCachedTable("products", cachedProds);
-                progText.innerHTML = `<i class="fas fa-check-circle" style="color:var(--success);"></i> Tamamlandı: ${completed} / ${totalOps}`;
+                progText.innerHTML = `<i class="fas fa-check-circle" style="color:var(--success);"></i> Tamamlandı: ${completed} / ${total}`;
                 resBanner.style.display = 'block';
-                resBanner.innerHTML = `✅ İşlem Başarıyla Tamamlandı!<br>Güncellenen: <b>${pendingPlan.toUpdate.length}</b> • Yeni Eklenen: <b>${pendingPlan.toCreate.length}</b> • Korunan/Değişmeyen: <b>${pendingPlan.unchanged.length}</b>`;
+                resBanner.innerHTML = `✅ İşlem Başarıyla Tamamlandı!<br>Güncellenen: <b>${upd.length}</b> • Yeni Eklenen: <b>${crt.length}</b>`;
 
                 confirmBtn.style.display = 'none';
                 cancelBtn.disabled = false;
                 topCloseBtn.disabled = false;
                 cancelBtn.innerHTML = `<i class="fas fa-check"></i> Kapat`;
-                importFinished = true;
             } catch (err) {
                 alert("Güncelleme sırasında hata oluştu: " + err.message);
                 confirmBtn.disabled = false;
