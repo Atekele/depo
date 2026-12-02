@@ -56,6 +56,16 @@
         .mobile-modal { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; }
         .mobile-modal-content { max-width: 95%; max-height: 80%; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
         .mobile-modal-close { position: absolute; top: 20px; right: 25px; color: white; font-size: 35px; font-weight: bold; cursor: pointer; }
+
+        .loc-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; background: #f1f5f9; padding: 5px; border-radius: 12px; }
+        .loc-btn { border: none; padding: 10px 6px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer; background: transparent; color: #64748b; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .loc-btn.active { background: var(--primary); color: white; box-shadow: 0 2px 6px rgba(112,152,226,0.35); }
+        .loc-btn.active-d63 { background: #7c3aed; color: white; box-shadow: 0 2px 6px rgba(124,58,237,0.35); }
+        .loc-btn.active-all { background: var(--dark); color: white; box-shadow: 0 2px 6px rgba(44,62,80,0.35); }
+        .loc-breakdown { display: inline-flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+        .loc-chip { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; }
+        .chip-ana { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .chip-d63 { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
     </style>
 </head>
 <body>
@@ -73,6 +83,21 @@
         </div>
 
         <div class="filter-section">
+            <div class="filter-group">
+                <label><i class="fas fa-map-marker-alt"></i> Depo / Konum Seçimi</label>
+                <div class="loc-selector">
+                    <button type="button" id="locBtnAnaDepo" class="loc-btn active" onclick="setReportLocation('anadepo')">
+                        <i class="fas fa-warehouse"></i> Ana Depo
+                    </button>
+                    <button type="button" id="locBtnDukkan63" class="loc-btn" onclick="setReportLocation('dukkan63')">
+                        <i class="fas fa-store"></i> Dükkan 63
+                    </button>
+                    <button type="button" id="locBtnToplam" class="loc-btn" onclick="setReportLocation('toplam')">
+                        <i class="fas fa-layer-group"></i> Toplam (Tümü)
+                    </button>
+                </div>
+            </div>
+
             <div class="filter-group">
                 <label><i class="fas fa-search"></i> Hızlı Arama (Model, Renk, Kadro, Jant, Barkod)</label>
                 <input type="text" id="mobileReportSearch" placeholder="Örn: Force, 29, 480 veya renk..." autocomplete="off">
@@ -212,6 +237,23 @@
         let rawProducts = [];
         let allProducts = [];
         let productTxScore = {};
+        let selectedLocation = 'anadepo'; // 'anadepo' | 'dukkan63' | 'toplam'
+
+        function getProductQtyByLocation(p) {
+            const ana = parseInt(p.stock) || 0;
+            const d63 = parseInt(p.stock_dukkan63) || 0;
+            if (selectedLocation === 'dukkan63') return d63;
+            if (selectedLocation === 'toplam') return ana + d63;
+            return ana;
+        }
+
+        window.setReportLocation = (loc) => {
+            selectedLocation = loc;
+            document.getElementById('locBtnAnaDepo').className = loc === 'anadepo' ? 'loc-btn active' : 'loc-btn';
+            document.getElementById('locBtnDukkan63').className = loc === 'dukkan63' ? 'loc-btn active-d63' : 'loc-btn';
+            document.getElementById('locBtnToplam').className = loc === 'toplam' ? 'loc-btn active-all' : 'loc-btn';
+            calculateReport();
+        };
 
         const renkKatalogu = {
             "Açık Yesil-Kırmızı": "https://i.ibb.co/xxxx/siyah-sari-yesil.jpg",
@@ -328,8 +370,8 @@
                 });
                 calculateReport();
             }
-            onValueWithCache(db, 'hizli_satislar', sSnap => { fastList = []; if (sSnap.exists()) sSnap.forEach(c => fastList.push(c.val())); updateTxScores(); });
-            onValueWithCache(db, 'deleted_products', dSnap => { delList = []; if (dSnap.exists()) dSnap.forEach(c => delList.push(c.val())); updateTxScores(); });
+            onValueWithCache(db, 'hizli_satislar', sSnap => { fastList = []; if (sSnap.exists()) sSnap.forEach(c => { fastList.push(c.val()); }); updateTxScores(); });
+            onValueWithCache(db, 'deleted_products', dSnap => { delList = []; if (dSnap.exists()) dSnap.forEach(c => { delList.push(c.val()); }); updateTxScores(); });
 
             onValueWithCache(db, 'products', (snap) => {
                 rawProducts = [];
@@ -404,7 +446,8 @@
                 const modelMatch = (selectedModel === 'all' || p.model === selectedModel);
                 const frameMatch = (selectedType !== 'Bisiklet' || selectedFrame === 'all' || p.frame === selectedFrame);
                 const wheelMatch = (selectedType !== 'Bisiklet' || selectedWheel === 'all' || p.wheel === selectedWheel);
-                const stockMatch = onlyInStock ? ((parseInt(p.stock) || 0) > 0) : true;
+                const locQty = getProductQtyByLocation(p);
+                const stockMatch = onlyInStock ? (locQty > 0) : true;
                 const searchMatch = searchVal.length === 0 || (
                     (p.brand || "") + " " +
                     (p.model || "") + " " +
@@ -428,7 +471,9 @@
             });
 
             filtered.forEach(p => {
-                const qty = parseInt(p.stock) || 0;
+                const anaQty = parseInt(p.stock) || 0;
+                const d63Qty = parseInt(p.stock_dukkan63) || 0;
+                const qty = getProductQtyByLocation(p);
                 const buyPrice = parseFloat(p.buy_price) || 0;
                 const sellPrice = parseFloat(p.sell_price) || 0;
                 const totalSell = qty * sellPrice;
@@ -454,12 +499,19 @@
                     variantDetails = `Renk / Varyant: ${p.color || '-'}`;
                 }
 
+                const locChipsHtml = `
+                    <div class="loc-breakdown">
+                        <span class="loc-chip chip-ana">Ana Depo: ${anaQty}</span>
+                        <span class="loc-chip chip-d63">Dükkan 63: ${d63Qty}</span>
+                    </div>`;
+
                 reportList.innerHTML += `
                     <div class="report-card">
                         <div class="card-img-area">${imgHtml}</div>
                         <div class="item-info">
                             <strong>${p.brand || ''} <span class="model-tag">${p.model || ''}</span></strong>
                             <span>${variantDetails}</span>
+                            ${locChipsHtml}
                         </div>
                         <div class="item-values">
                             <span class="val-qty">${qty} Adet</span>

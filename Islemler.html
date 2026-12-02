@@ -344,7 +344,9 @@
                 } else {
                     // Depo Giriş / Çıkış / Silme kayıtları (Toplu DEPO fişlerini de destekler)
                     const first = g.items[0] || {};
-                    const badgeColor = `var(--${g.badgeClass})`;
+                    const badgeColor = g.badgeClass === 'depogiris' ? 'var(--success)'
+                        : (g.badgeClass === 'depocikis' ? 'var(--danger)'
+                        : (g.badgeClass === 'silme' ? 'var(--dark)' : `var(--${g.badgeClass})`));
                     if (g.items.length > 1) {
                         let depoRowsHtml = "";
                         g.items.forEach(it => {

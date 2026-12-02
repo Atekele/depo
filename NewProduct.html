@@ -157,9 +157,15 @@
                     </div>
                 </div>
 
-                <div class="group">
-                    <label>Stok Adedi</label>
-                    <input type="number" id="stock" value="1" min="0">
+                <div class="row">
+                    <div class="group">
+                        <label>Ana Depo Stok</label>
+                        <input type="number" id="stock" value="1" min="0">
+                    </div>
+                    <div class="group">
+                        <label>Dükkan 63 Stok</label>
+                        <input type="number" id="stock_dukkan63" value="0" min="0">
+                    </div>
                 </div>
 
                 <button type="submit" class="submit-btn">ÜRÜNÜ KAYDET</button>
@@ -363,6 +369,7 @@
             const modelVal = document.getElementById('model').value.trim();
             const colorVal = document.getElementById('color').value.trim();
             const newStockVal = parseInt(document.getElementById('stock').value || 0);
+            const newD63Val = parseInt(document.getElementById('stock_dukkan63')?.value || 0);
             const barcodeVal = document.getElementById('barcode').value.trim() || "-";
             const email = auth.currentUser ? auth.currentUser.email : "Sistem";
 
@@ -385,11 +392,13 @@
             });
 
             if (existingProduct) {
-                if (confirm(`Bu ürün varyantı zaten dükkan stoğunda mevcut (Mevcut Stok: ${existingProduct.stock || 0}). Üzerine ${newStockVal} adet eklensin mi?`)) {
+                if (confirm(`Bu ürün varyantı zaten mevcut (Ana Depo: ${existingProduct.stock || 0}, Dükkan 63: ${existingProduct.stock_dukkan63 || 0}). Üzerine Ana Depo +${newStockVal} / Dükkan 63 +${newD63Val} adet eklensin mi?`)) {
                     const updatedStock = (parseInt(existingProduct.stock || 0)) + newStockVal;
+                    const updatedD63 = (parseInt(existingProduct.stock_dukkan63 || 0)) + newD63Val;
                     const updatedData = {
                         stock: updatedStock,
                         stock_quantity: updatedStock,
+                        stock_dukkan63: updatedD63,
                         barcode: (existingProduct.barcode === "-" || !existingProduct.barcode) ? barcodeVal : existingProduct.barcode,
                         buy_price: parseFloat(document.getElementById('buy_price').value || 0) || existingProduct.buy_price || 0,
                         sell_price: parseFloat(document.getElementById('sell_price').value || 0) || existingProduct.sell_price || 0,
@@ -429,6 +438,7 @@
                     sell_price: parseFloat(document.getElementById('sell_price').value || 0),
                     stock: newStockVal,
                     stock_quantity: newStockVal,
+                    stock_dukkan63: newD63Val,
                     createdAt: nowTs,
                     user: email
                 };

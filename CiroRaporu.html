@@ -714,12 +714,64 @@
             } catch(e) { return false; }
         }
 
+        // ADIM 3: Dükkan 63 (stock_dukkan63) Stok Güncelleme Yardımcıları (Ana Depoya Dokunmaz)
+        function resolveFastSaleProductKey(it) {
+            if (it.productKey && allProducts.some(p => p.key === it.productKey)) {
+                return it.productKey;
+            }
+            const mClean = cleanText(it.model || "").toLocaleLowerCase('tr-TR');
+            const cClean = cleanText(it.color || "-").toLocaleLowerCase('tr-TR');
+            const fClean = cleanText(it.frame || "-");
+            const wClean = cleanText(it.wheel || "-");
+            const matched = allProducts.find(p =>
+                cleanText(p.model).toLocaleLowerCase('tr-TR') === mClean &&
+                cleanText(p.color).toLocaleLowerCase('tr-TR') === cClean &&
+                cleanText(p.frame || "-") === fClean &&
+                cleanText(p.wheel || "-") === wClean
+            ) || allProducts.find(p =>
+                cleanText(p.model).toLocaleLowerCase('tr-TR') === mClean &&
+                cleanText(p.color).toLocaleLowerCase('tr-TR') === cClean
+            );
+            return matched ? matched.key : (it.productKey || null);
+        }
+
+        async function applyDukkan63DeltaMap(deltaMap) {
+            if (!(await ensureFirebaseLoaded())) return;
+            for (const [pKey, delta] of Object.entries(deltaMap)) {
+                if (!pKey || delta === 0) continue;
+                try {
+                    const snap = await fbGet(fbRef(db, `products/${pKey}`));
+                    if (snap.exists()) {
+                        const liveVal = snap.val();
+                        const currentD63 = parseInt(liveVal.stock_dukkan63) || 0;
+                        // SADECE stock_dukkan63 güncellenir, stock (Ana Depo) KESİNLİKLE değiştirilmez!
+                        await fbUpdate(fbRef(db, `products/${pKey}`), {
+                            stock_dukkan63: currentD63 + delta
+                        });
+                    }
+                } catch (e) {
+                    console.warn("Dükkan 63 stok güncelleme uyarısı:", e);
+                }
+            }
+        }
+
         async function flushPendingFastSales() {
             if (!navigator.onLine || !(await ensureFirebaseLoaded())) return 0;
             const pending = getPendingFastSales();
             if (!pending.length) return 0;
             let sent = 0; const rem = [];
-            for (const item of pending) { try { await fbPush(fbRef(db, "hizli_satislar"), item.saleRecord); sent++; } catch(e) { rem.push(item); } }
+            for (const item of pending) {
+                try {
+                    await fbPush(fbRef(db, "hizli_satislar"), item.saleRecord);
+                    const deltaMap = {};
+                    (Array.isArray(item.saleRecord.items) ? item.saleRecord.items : []).forEach(it => {
+                        const pKey = resolveFastSaleProductKey(it);
+                        if (pKey) deltaMap[pKey] = (deltaMap[pKey] || 0) - (parseInt(it.qty) || 1);
+                    });
+                    await applyDukkan63DeltaMap(deltaMap);
+                    sent++;
+                } catch(e) { rem.push(item); }
+            }
             try { localStorage.setItem("yam_pending_fast_sales", JSON.stringify(rem)); } catch(e) {}
             updateSyncBarUI();
             return sent;
@@ -827,6 +879,8 @@
                         color: cleanText(raw.color || "-"),
                         frame: cleanText(raw.frame || "-"),
                         wheel: cleanText(raw.wheel || "-"),
+                        stock: parseInt(raw.stock) || 0,
+                        stock_dukkan63: parseInt(raw.stock_dukkan63) || 0,
                         sell_price: parseFloat(raw.sell_price) || 0
                     });
                 });
@@ -1248,19 +1302,28 @@
             container.innerHTML = html;
         }
 
-        // --- İPTAL / SİL (Sadece atekele56@gmail.com yetkili) ---
+        // --- İPTAL / SİL (Sadece atekele56@gmail.com yetkili - Silinen adetleri Dükkan 63 stoğuna geri ekler) ---
         window.deleteFastSale = async (saleKey, event) => {
             if (event) event.stopPropagation();
             if (!isAdminUser()) return alert("Bu işlem için yetkiniz bulunmamaktadır.");
             const target = allFastSales.find(s => s.key === saleKey);
             if (!target) return;
 
-            if (!confirm(`#${target.receiptId || saleKey} numaralı (${(parseFloat(target.totalAmount)||0).toLocaleString('tr-TR')} ₺) hızlı satış kaydını iptal etmek / silmek istediğinize emin misiniz?`)) {
+            if (!confirm(`#${target.receiptId || saleKey} numaralı (${(parseFloat(target.totalAmount)||0).toLocaleString('tr-TR')} ₺) hızlı satış kaydını iptal etmek / silmek istediğinize emin misiniz?\n(Satılan adetler Dükkan 63 stoğuna geri eklenecektir)`)) {
                 return;
             }
 
             try {
                 if (!(await ensureFirebaseLoaded())) return alert("İnternet bağlantısı yok.");
+                // Satılan ürünlerin adetlerini Dükkan 63 stoğuna geri ekle (+)
+                const restoreDeltaMap = {};
+                (Array.isArray(target.items) ? target.items : []).forEach(it => {
+                    const pKey = resolveFastSaleProductKey(it);
+                    if (pKey) {
+                        restoreDeltaMap[pKey] = (restoreDeltaMap[pKey] || 0) + (parseInt(it.qty) || 1);
+                    }
+                });
+                await applyDukkan63DeltaMap(restoreDeltaMap);
                 await fbRemove(fbRef(db, `hizli_satislar/${saleKey}`));
             } catch (err) {
                 alert("Silme hatası: " + err.message);
@@ -1275,7 +1338,7 @@
             if (!target) return alert("Satış kaydı bulunamadı!");
 
             const clonedItems = (Array.isArray(target.items) ? target.items : []).map(it => ({
-                productKey: it.productKey || "",
+                productKey: resolveFastSaleProductKey(it) || "",
                 product_type: cleanText(it.product_type || "Bisiklet"),
                 brand: cleanText(it.brand || ""),
                 model: cleanText(it.model || ""),
@@ -1293,6 +1356,7 @@
                 date: target.date || Date.now(),
                 paymentType: target.paymentType || "Nakit",
                 oldTotal: parseFloat(target.totalAmount) || 0,
+                originalItems: JSON.parse(JSON.stringify(clonedItems)),
                 editedItems: clonedItems
             };
 
@@ -1503,6 +1567,25 @@
 
             try {
                 if (!(await ensureFirebaseLoaded())) return alert("İnternet bağlantısı yok.");
+
+                // ADIM 3: Eski ve yeni adet farkını hesaplayıp SADECE stock_dukkan63 değerini güncelle
+                const dukkan63Delta = {};
+                (activeEditSale.originalItems || []).forEach(orig => {
+                    const pKey = resolveFastSaleProductKey(orig);
+                    if (pKey) {
+                        // Eski satışta Dükkan 63'ten düşülmüştü -> Rollback için geri ekle (+)
+                        dukkan63Delta[pKey] = (dukkan63Delta[pKey] || 0) + (parseInt(orig.qty) || 1);
+                    }
+                });
+                updatedItems.forEach(curr => {
+                    const pKey = resolveFastSaleProductKey(curr);
+                    if (pKey) {
+                        // Yeni düzenlenen satış adedini Dükkan 63'ten düş (-)
+                        dukkan63Delta[pKey] = (dukkan63Delta[pKey] || 0) - (parseInt(curr.qty) || 1);
+                    }
+                });
+                await applyDukkan63DeltaMap(dukkan63Delta);
+
                 await fbUpdate(fbRef(db, `hizli_satislar/${activeEditSale.key}`), {
                     paymentType: activeEditSale.paymentType,
                     items: updatedItems,

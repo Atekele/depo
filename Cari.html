@@ -290,6 +290,15 @@
         let openCardKey = null;
         let expandedInvoices = new Set();
 
+        function isDukkan63Cari(name) {
+            const norm = String(name || "")
+                .toLocaleUpperCase('tr-TR')
+                .replace(/Ü/g, 'U')
+                .replace(/\s+/g, ' ')
+                .trim();
+            return norm === "DUKKAN 63" || norm.includes("DUKKAN 63");
+        }
+
         // Modal düzenleme durumu
         let activeEditInvoice = null; // { groupId, receiptId, cariKey, type, date, originalItems: [], editedItems: [], oldTotal: 0 }
 
@@ -868,17 +877,23 @@
                         }
                     }
 
-                    // C) Hesaplanan net stok farklarını Firebase 'products' tablosuna uygula
+                    // C) Hesaplanan net stok farklarını Firebase 'products' tablosuna uygula (Dükkan 63 ise simetrik tersini de uygula)
+                    const isDukkan63Transfer = (activeEditInvoice.type === "Satış" && isDukkan63Cari(cari.name));
                     for (let [pKey, delta] of Object.entries(stockDeltaByProduct)) {
                         if (delta !== 0) {
                             const prod = allProducts.find(p => p.key === pKey);
                             if (prod) {
                                 const currentStock = parseInt(prod.stock) || 0;
                                 const updatedStock = currentStock + delta;
-                                await update(ref(db, `products/${pKey}`), {
+                                const updateFields = {
                                     stock: updatedStock,
                                     stock_quantity: updatedStock
-                                });
+                                };
+                                if (isDukkan63Transfer) {
+                                    const currentDukkan63 = parseInt(prod.stock_dukkan63) || 0;
+                                    updateFields.stock_dukkan63 = currentDukkan63 - delta;
+                                }
+                                await update(ref(db, `products/${pKey}`), updateFields);
                             }
                         }
                     }
@@ -978,11 +993,17 @@
                             stockDelta[pKey] = (stockDelta[pKey] || 0) + (targetGroup.type === "Satış" ? item.qty : -item.qty);
                         }
                     }
+                    const isDukkan63Transfer = (targetGroup.type === "Satış" && isDukkan63Cari(cari.name));
                     for (let [pKey, delta] of Object.entries(stockDelta)) {
                         const prod = allProducts.find(p => p.key === pKey);
                         if (prod && delta !== 0) {
                             const updatedStock = (parseInt(prod.stock) || 0) + delta;
-                            await update(ref(db, `products/${pKey}`), { stock: updatedStock, stock_quantity: updatedStock });
+                            const updateFields = { stock: updatedStock, stock_quantity: updatedStock };
+                            if (isDukkan63Transfer) {
+                                const currentDukkan63 = parseInt(prod.stock_dukkan63) || 0;
+                                updateFields.stock_dukkan63 = currentDukkan63 - delta;
+                            }
+                            await update(ref(db, `products/${pKey}`), updateFields);
                         }
                     }
                 }
@@ -1024,11 +1045,17 @@
                             stockDelta[pKey] = (stockDelta[pKey] || 0) + (targetGroup.type === "Satış" ? -item.qty : item.qty);
                         }
                     }
+                    const isDukkan63Transfer = (targetGroup.type === "Satış" && isDukkan63Cari(cari.name));
                     for (let [pKey, delta] of Object.entries(stockDelta)) {
                         const prod = allProducts.find(p => p.key === pKey);
                         if (prod && delta !== 0) {
                             const updatedStock = (parseInt(prod.stock) || 0) + delta;
-                            await update(ref(db, `products/${pKey}`), { stock: updatedStock, stock_quantity: updatedStock });
+                            const updateFields = { stock: updatedStock, stock_quantity: updatedStock };
+                            if (isDukkan63Transfer) {
+                                const currentDukkan63 = parseInt(prod.stock_dukkan63) || 0;
+                                updateFields.stock_dukkan63 = currentDukkan63 - delta;
+                            }
+                            await update(ref(db, `products/${pKey}`), updateFields);
                         }
                     }
                 }

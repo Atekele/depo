@@ -198,6 +198,16 @@
 
         let currentType = "Satış"; let allCaris = {}; let allProducts = []; let sepet = []; let productTxScore = {};
 
+        // Dükkan 63 Cari Kontrolü (Büyük/küçük harf ve Türkçe karakter duyarsız)
+        function isDukkan63Cari(name) {
+            const norm = String(name || "")
+                .toLocaleUpperCase('tr-TR')
+                .replace(/Ü/g, 'U')
+                .replace(/\s+/g, ' ')
+                .trim();
+            return norm === "DUKKAN 63" || norm.includes("DUKKAN 63");
+        }
+
         watchAuthOfflineSafe(auth, (user) => { loadData(); });
 
         window.selectType = (type, element) => {
@@ -267,8 +277,8 @@
                     if (tx.productKey) productTxScore[tx.productKey] = (productTxScore[tx.productKey] || 0) + (parseInt(tx.qty) || 1);
                 });
             }
-            onValueWithCache(db, 'hizli_satislar', sSnap => { fastList = []; if (sSnap.exists()) sSnap.forEach(c => fastList.push(c.val())); updateTxScores(); });
-            onValueWithCache(db, 'deleted_products', dSnap => { delList = []; if (dSnap.exists()) dSnap.forEach(c => delList.push(c.val())); updateTxScores(); });
+            onValueWithCache(db, 'hizli_satislar', sSnap => { fastList = []; if (sSnap.exists()) sSnap.forEach(c => { fastList.push(c.val()); }); updateTxScores(); });
+            onValueWithCache(db, 'deleted_products', dSnap => { delList = []; if (dSnap.exists()) dSnap.forEach(c => { delList.push(c.val()); }); updateTxScores(); });
         }
 
         const searchInp = document.getElementById('searchProductInp');
@@ -307,8 +317,9 @@
                     const div = document.createElement('div');
                     div.className = "result-item";
                     const stockCount = parseInt(p.stock) || 0;
+                    const dukkan63Count = parseInt(p.stock_dukkan63) || 0;
                     const stockClass = stockCount > 3 ? "stock-ok" : (stockCount > 0 ? "stock-low" : "stock-zero");
-                    const stockText = stockCount > 0 ? `Stok: ${stockCount} Adet` : `Stok Yok (${stockCount})`;
+                    const stockText = stockCount > 0 ? `Ana Depo: ${stockCount}` : `Ana Depo Yok (${stockCount})`;
                     const unitPrice = currentType === "Satış" ? (parseFloat(p.sell_price) || 0) : (parseFloat(p.buy_price) || 0);
                     const jantVal = (p.wheel && p.wheel !== "-") ? `${p.wheel}"` : "-";
                     const kadroVal = (p.frame && p.frame !== "-") ? p.frame : "-";
@@ -320,6 +331,7 @@
                             <div class="result-specs">
                                 <span class="spec-badge badge-jant"><i class="fas fa-circle-notch"></i> Jant: ${jantVal}</span>
                                 <span class="spec-badge badge-kadro"><i class="fas fa-ruler-combined"></i> Kadro: ${kadroVal}</span>
+                                <span class="spec-badge" style="background:#fff7ed; color:#c2410c; border:1px solid #fed7aa;">Dükkan 63: ${dukkan63Count}</span>
                             </div>
                         </div>
                         <div class="result-right">
@@ -447,7 +459,9 @@
             }
 
             if (sepet.length === 0) return alert("Sepet boş! Lütfen faturaya en az bir ürün ekleyin.");
-            if (!confirm(`Fatura No: ${receiptId}\nCari: ${selectedCari.name}\nKalem Sayısı: ${sepet.length}\n\nFaturayı onaylıyor musunuz?`)) return;
+            const isDukkan63Transfer = (currentType === "Satış" && isDukkan63Cari(selectedCari.name));
+            const transferInfoText = isDukkan63Transfer ? "\n(DÜKKAN 63 Transferi: Ana Depodan düşülüp Dükkan 63 stoğuna eklenecek)" : "";
+            if (!confirm(`Fatura No: ${receiptId}\nCari: ${selectedCari.name}\nKalem Sayısı: ${sepet.length}${transferInfoText}\n\nFaturayı onaylıyor musunuz?`)) return;
 
             const updateBuyPriceChecked = document.getElementById('updateBuyPriceCheck').checked;
 
@@ -489,13 +503,21 @@
                     await push(ref(db, 'deleted_products'), txData);
                 }
 
-                // Ürün stoklarını ve gerekiyorsa alış fiyatlarını güncelle
+                // Ürün stoklarını (Ana Depo ve Dükkan 63 transferi ise Dükkan 63 stoğunu) güncelle
                 for (let pKey of Object.keys(stockDeltaByProduct)) {
                     const pOriginal = allProducts.find(prod => prod.key === pKey);
                     if (pOriginal) {
                         const currentStock = parseInt(pOriginal.stock) || 0;
                         const newStock = currentStock + stockDeltaByProduct[pKey];
                         let fields = { stock: newStock, stock_quantity: newStock };
+
+                        // ADIM 2: Seçili cari "DÜKKAN 63" ve işlem "Satış" ise Ana Depodan düşülen adedi Dükkan 63 stoğuna EKLE
+                        if (isDukkan63Transfer) {
+                            const currentDukkan63 = parseInt(pOriginal.stock_dukkan63) || 0;
+                            // stockDeltaByProduct[pKey] negatif (-adet) olduğu için çıkarmak (+adet) ekler
+                            fields.stock_dukkan63 = currentDukkan63 - stockDeltaByProduct[pKey];
+                        }
+
                         const lastItemInCart = [...sepet].reverse().find(i => i.key === pKey);
                         if (currentType === "Alış" && updateBuyPriceChecked && lastItemInCart) {
                             fields.buy_price = lastItemInCart.price;
@@ -505,7 +527,7 @@
                 }
 
                 await update(ref(db, `customers/${cariKey}`), { balance: newCariBalance });
-                alert(`Fatura başarıyla kaydedildi!\nFatura No: ${receiptId}`);
+                alert(`Fatura başarıyla kaydedildi!\nFatura No: ${receiptId}` + (isDukkan63Transfer ? "\nDükkan 63 stok aktarımı tamamlandı!" : ""));
                 resetPage();
             } catch (err) {
                 alert("Hata: " + err.message);

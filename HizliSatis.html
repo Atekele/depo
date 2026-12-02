@@ -565,7 +565,7 @@
             projectId: "ceit133-mses",
             appId: "1:803859950218:web:48b897035bb041d1799b73"
         };
-        let db = null, auth = null, fbRef = null, fbOnValue = null, fbGet = null, fbPush = null;
+        let db = null, auth = null, fbRef = null, fbOnValue = null, fbGet = null, fbPush = null, fbUpdate = null;
         let currentUserEmail = "Kasa";
         const localListeners = {};
 
@@ -611,32 +611,91 @@
                 ]);
                 const app = appMod.initializeApp(firebaseConfig);
                 db = dbMod.getDatabase(app); auth = authMod.getAuth(app);
-                fbRef = dbMod.ref; fbOnValue = dbMod.onValue; fbGet = dbMod.get; fbPush = dbMod.push;
+                fbRef = dbMod.ref; fbOnValue = dbMod.onValue; fbGet = dbMod.get; fbPush = dbMod.push; fbUpdate = dbMod.update;
                 authMod.onAuthStateChanged(auth, (user) => {
                     if (user && user.email) {
                         currentUserEmail = user.email;
                         try { localStorage.setItem("yam_auth_user", JSON.stringify({ uid: user.uid, email: user.email })); } catch(e) {}
+                        if (!generalTxLoaded) syncPopularityLive();
                     } else if (navigator.onLine && !localStorage.getItem("yam_auth_user")) {
                         window.location.href = "login.html";
                     }
                 });
+                if (typeof auth.authStateReady === "function") {
+                    await Promise.race([
+                        auth.authStateReady(),
+                        new Promise(res => setTimeout(res, 2500))
+                    ]);
+                }
                 return true;
             } catch(e) { return false; }
+        }
+
+        // ADIM 3: Hızlı Satıştan SADECE Dükkan 63 (stock_dukkan63) Stoğunu Düşme Yardımcıları (Ana Depoya Dokunmaz)
+        function buildDukkan63DeltaFromItems(items, multiplier = -1) {
+            const deltaMap = {};
+            (Array.isArray(items) ? items : []).forEach(it => {
+                if (it.productKey) {
+                    const q = parseInt(it.qty) || 1;
+                    deltaMap[it.productKey] = (deltaMap[it.productKey] || 0) + (multiplier * q);
+                }
+            });
+            return deltaMap;
+        }
+
+        function applyDukkan63DeltaToLocalCache(deltaMap) {
+            const cachedProds = getCachedTable("products");
+            if (!cachedProds) return;
+            for (const [pKey, delta] of Object.entries(deltaMap)) {
+                if (cachedProds[pKey]) {
+                    const cur = parseInt(cachedProds[pKey].stock_dukkan63) || 0;
+                    cachedProds[pKey].stock_dukkan63 = cur + delta;
+                }
+                const memProd = allProducts.find(p => p.key === pKey);
+                if (memProd) {
+                    memProd.stock_dukkan63 = (parseInt(memProd.stock_dukkan63) || 0) + delta;
+                }
+            }
+            setCachedTable("products", cachedProds);
+        }
+
+        async function applyDukkan63DeltaToFirebase(deltaMap) {
+            if (!(await ensureFirebaseLoaded())) return;
+            for (const [pKey, delta] of Object.entries(deltaMap)) {
+                if (delta === 0) continue;
+                try {
+                    const snap = await fbGet(fbRef(db, `products/${pKey}`));
+                    if (snap.exists()) {
+                        const liveVal = snap.val();
+                        const currentD63 = parseInt(liveVal.stock_dukkan63) || 0;
+                        // SADECE stock_dukkan63 güncellenir, stock (Ana Depo) KESİNLİKLE değiştirilmez!
+                        await fbUpdate(fbRef(db, `products/${pKey}`), {
+                            stock_dukkan63: currentD63 + delta
+                        });
+                    }
+                } catch (e) {
+                    console.warn("Dükkan 63 stok güncelleme uyarısı:", e);
+                }
+            }
         }
 
         async function saveFastSaleOfflineSafe(saleRecord) {
             const localKey = "offline_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
             const cachedFastSales = getCachedTable("hizli_satislar") || {};
+            const deltaMap = buildDukkan63DeltaFromItems(saleRecord.items, -1);
+
             if (navigator.onLine && (await ensureFirebaseLoaded())) {
                 try {
                     const p = fbPush(fbRef(db, "hizli_satislar"), saleRecord);
                     const t = new Promise((_, rej) => setTimeout(() => rej(new Error("TIMEOUT")), 4000));
                     await Promise.race([p, t]);
+                    await applyDukkan63DeltaToFirebase(deltaMap);
                     return { synced: true };
                 } catch(e) {}
             }
             cachedFastSales[localKey] = { ...saleRecord, isOfflinePending: true };
             setCachedTable("hizli_satislar", cachedFastSales);
+            applyDukkan63DeltaToLocalCache(deltaMap);
             const pending = getPendingFastSales();
             pending.push({ localKey, saleRecord });
             try { localStorage.setItem("yam_pending_fast_sales", JSON.stringify(pending)); } catch(e) {}
@@ -648,7 +707,16 @@
             const pending = getPendingFastSales();
             if (!pending.length) return 0;
             let sent = 0; const rem = [];
-            for (const item of pending) { try { await fbPush(fbRef(db, "hizli_satislar"), item.saleRecord); sent++; } catch(e) { rem.push(item); } }
+            for (const item of pending) {
+                try {
+                    await fbPush(fbRef(db, "hizli_satislar"), item.saleRecord);
+                    const deltaMap = buildDukkan63DeltaFromItems(item.saleRecord.items, -1);
+                    await applyDukkan63DeltaToFirebase(deltaMap);
+                    sent++;
+                } catch(e) {
+                    rem.push(item);
+                }
+            }
             try { localStorage.setItem("yam_pending_fast_sales", JSON.stringify(rem)); } catch(e) {}
             updateSyncBarUI();
             return sent;
@@ -715,6 +783,94 @@
         let selectedPayment = "Nakit";
         let modelTxCountMap = {};   // normalizedModelName -> toplam işlem/satış adedi
         let productTxCountMap = {}; // productKey -> toplam işlem/satış adedi
+        let fastSalesData = [];
+        let generalTxData = [];
+        let generalTxLoaded = false;
+        let hasCachedPopularity = false;
+
+        // Küçük popülerlik özetini (~5 KB) anında hafızadan yükle (deleted_products 5MB sınırını aşsa bile sıralama bozulmaz)
+        try {
+            const popRaw = localStorage.getItem("yam_popularity_cache") || sessionStorage.getItem("yam_popularity_cache");
+            if (popRaw) {
+                const popParsed = JSON.parse(popRaw);
+                if (popParsed && popParsed.modelTxCountMap && Object.keys(popParsed.modelTxCountMap).length > 0) {
+                    modelTxCountMap = popParsed.modelTxCountMap;
+                    productTxCountMap = popParsed.productTxCountMap || {};
+                    hasCachedPopularity = true;
+                }
+            }
+        } catch(e) {}
+
+        function savePopularityCache(payload) {
+            const serialized = JSON.stringify(payload);
+            try { sessionStorage.setItem("yam_popularity_cache", serialized); } catch(e) {}
+            try {
+                localStorage.setItem("yam_popularity_cache", serialized);
+            } catch(e) {
+                // localStorage 5MB doluysa büyük ham geçmişi boşaltıp 5KB özeti kaydet
+                try {
+                    localStorage.removeItem("yam_db_deleted_products");
+                    localStorage.setItem("yam_popularity_cache", serialized);
+                } catch(e2) {}
+            }
+        }
+
+        async function syncPopularityLive() {
+            if (!navigator.onLine || !db || !fbGet || !fbRef) return;
+            try {
+                const [sSnap, dSnap] = await Promise.all([
+                    fbGet(fbRef(db, 'hizli_satislar')),
+                    fbGet(fbRef(db, 'deleted_products'))
+                ]);
+                fastSalesData = [];
+                if (sSnap.exists()) sSnap.forEach(c => { fastSalesData.push(c.val()); });
+                generalTxData = [];
+                if (dSnap.exists()) dSnap.forEach(c => { generalTxData.push(c.val()); });
+                if (generalTxData.length > 0) generalTxLoaded = true;
+                recomputePopularity();
+            } catch(e) {}
+        }
+
+        function recomputePopularity() {
+            // deleted_products henüz gelmediyse ve önbellekte skorlar varsa mevcut sıralamayı sıfırlama
+            if (!generalTxLoaded && hasCachedPopularity) return;
+
+            modelTxCountMap = {};
+            productTxCountMap = {};
+
+            fastSalesData.forEach(sale => {
+                if (sale.status === 0) return;
+                const items = Array.isArray(sale.items) ? sale.items : [];
+                items.forEach(it => {
+                    const q = parseInt(it.qty) || 1;
+                    const mKey = cleanText(it.model).toLocaleLowerCase('tr-TR');
+                    if (mKey) modelTxCountMap[mKey] = (modelTxCountMap[mKey] || 0) + q;
+                    if (it.productKey) productTxCountMap[it.productKey] = (productTxCountMap[it.productKey] || 0) + q;
+                });
+            });
+
+            generalTxData.forEach(tx => {
+                if (tx.status === 0) return;
+                const q = parseInt(tx.qty) || 1;
+                const mKey = cleanText(tx.model).toLocaleLowerCase('tr-TR');
+                if (mKey) modelTxCountMap[mKey] = (modelTxCountMap[mKey] || 0) + q;
+                if (tx.productKey) productTxCountMap[tx.productKey] = (productTxCountMap[tx.productKey] || 0) + q;
+            });
+
+            if (generalTxLoaded && Object.keys(modelTxCountMap).length > 0) {
+                hasCachedPopularity = true;
+                savePopularityCache({ modelTxCountMap, productTxCountMap });
+            }
+
+            if (document.getElementById('wizardOverlay').style.display === 'flex') {
+                if (wizardStep === 2) {
+                    const sInp = document.getElementById('wizardModelSearch');
+                    renderModelButtons(sInp ? sInp.value : "");
+                } else if (wizardStep === 3) {
+                    renderColorOptions();
+                }
+            }
+        }
 
         // Sihirbaz Durumu
         let wizardStep = 1;
@@ -736,7 +892,10 @@
         (async () => {
             if (await ensureFirebaseLoaded()) {
                 loadProductsReadOnly();
-                if (navigator.onLine) flushPendingFastSales();
+                if (navigator.onLine) {
+                    flushPendingFastSales();
+                    syncPopularityLive();
+                }
             }
         })();
 
@@ -758,6 +917,7 @@
                         ageGroup: cleanText(raw.ageGroup || ""),
                         brakeType: cleanText(raw.brakeType || ""),
                         stock: parseInt(raw.stock) || 0,
+                        stock_dukkan63: parseInt(raw.stock_dukkan63) || 0,
                         sell_price: parseFloat(raw.sell_price) || 0,
                         buy_price: parseFloat(raw.buy_price) || 0
                     });
@@ -768,37 +928,10 @@
             });
 
             // Ürünlerin ne kadar çok işlem gördüğünü hesapla (Sadece Okuma)
-            let fastSalesData = [];
-            let generalTxData = [];
-
-            function recomputePopularity() {
-                modelTxCountMap = {};
-                productTxCountMap = {};
-
-                fastSalesData.forEach(sale => {
-                    if (sale.status === 0) return;
-                    const items = Array.isArray(sale.items) ? sale.items : [];
-                    items.forEach(it => {
-                        const q = parseInt(it.qty) || 1;
-                        const mKey = cleanText(it.model).toLocaleLowerCase('tr-TR');
-                        if (mKey) modelTxCountMap[mKey] = (modelTxCountMap[mKey] || 0) + q;
-                        if (it.productKey) productTxCountMap[it.productKey] = (productTxCountMap[it.productKey] || 0) + q;
-                    });
-                });
-
-                generalTxData.forEach(tx => {
-                    if (tx.status === 0) return;
-                    const q = parseInt(tx.qty) || 1;
-                    const mKey = cleanText(tx.model).toLocaleLowerCase('tr-TR');
-                    if (mKey) modelTxCountMap[mKey] = (modelTxCountMap[mKey] || 0) + q;
-                    if (tx.productKey) productTxCountMap[tx.productKey] = (productTxCountMap[tx.productKey] || 0) + q;
-                });
-            }
-
             onValueWithCache('hizli_satislar', (sSnap) => {
                 fastSalesData = [];
                 if (sSnap.exists()) {
-                    sSnap.forEach(c => fastSalesData.push(c.val()));
+                    sSnap.forEach(c => { fastSalesData.push(c.val()); });
                 }
                 recomputePopularity();
             });
@@ -806,8 +939,9 @@
             onValueWithCache('deleted_products', (dSnap) => {
                 generalTxData = [];
                 if (dSnap.exists()) {
-                    dSnap.forEach(c => generalTxData.push(c.val()));
+                    dSnap.forEach(c => { generalTxData.push(c.val()); });
                 }
+                if (generalTxData.length > 0) generalTxLoaded = true;
                 recomputePopularity();
             });
         }
@@ -1045,6 +1179,7 @@
                 const kadroText = (v.frame && v.frame !== "-") ? `${v.frame} Kadro` : "";
                 const voltText = v.volt ? `${v.volt}` : "";
                 const vScore = productTxCountMap[v.key] || 0;
+                const d63Stock = parseInt(v.stock_dukkan63) || 0;
                 const priceText = (v.sell_price || 0).toLocaleString('tr-TR') + " ₺";
 
                 html += `
@@ -1053,6 +1188,7 @@
                             <div class="color-opt-name">${v.color || 'Standart Renk'}</div>
                             <div class="color-opt-tags">
                                 ${vScore > 0 ? `<span class="mini-badge" style="background:#fff7ed; color:#ea580c; border:1px solid #fed7aa;">🔥 ${vScore} İşlem</span>` : ''}
+                                <span class="mini-badge" style="background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0;">Dükkan 63: ${d63Stock}</span>
                                 ${jantText ? `<span class="mini-badge badge-jant">${jantText}</span>` : ''}
                                 ${kadroText ? `<span class="mini-badge badge-kadro">${kadroText}</span>` : ''}
                                 ${voltText ? `<span class="mini-badge badge-cat">${voltText}</span>` : ''}
