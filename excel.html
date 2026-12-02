@@ -350,6 +350,46 @@
             border-bottom: 1px solid #e2e8f0;
         }
         .history-drawer-row:last-child { border-bottom: none; }
+        .history-search-inp {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13px;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+            outline: none;
+            background: #f8fafc;
+        }
+        .history-search-inp:focus { border-color: var(--primary); background: white; }
+        .history-pagination {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #e2e8f0;
+        }
+        .h-page-btn {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 8px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--dark);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .h-page-btn.active { background: #0d9488; color: white; border-color: #0d9488; }
+        .h-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .h-page-info { width: 100%; text-align: center; font-size: 11px; color: #64748b; font-weight: 700; margin-top: 4px; }
 
         .preview-footer {
             background: white;
@@ -431,9 +471,11 @@
                 <span><i class="fas fa-history" style="color:#0d9488;"></i> Son Excel Güncelleme Kayıtları</span>
                 <span id="excelLogCountBadge" style="font-size:11px; background:#f0fdfa; color:#0f766e; padding:3px 8px; border-radius:12px;">0 Kayıt</span>
             </h3>
+            <input type="text" id="excelHistorySearch" class="history-search-inp" placeholder="Fiş No (#XLS...), kullanıcı veya ürün adı ara..." oninput="onExcelHistorySearch()">
             <div id="excelHistoryList">
                 <p style="text-align:center; color:#94a3b8; font-size:12px; margin:10px 0;">Henüz Excel güncelleme kaydı yok.</p>
             </div>
+            <div id="excelHistoryPagination"></div>
         </div>
     </div>
 
@@ -842,32 +884,76 @@
             }
         };
 
+        let excelHistoryPage = 1;
+        const EXCEL_HISTORY_PER_PAGE = 5;
+
+        window.onExcelHistorySearch = () => {
+            excelHistoryPage = 1;
+            renderExcelHistoryList();
+        };
+
+        window.goToExcelHistoryPage = (p) => {
+            excelHistoryPage = Math.max(1, p);
+            renderExcelHistoryList();
+        };
+
         window.toggleHistoryDrawer = (key) => {
             const el = document.getElementById(`hdrawer_${key}`);
             if (!el) return;
-            el.style.display = el.style.display === 'block' ? 'none' : 'block';
-        };
-
-        function renderExcelHistoryList() {
-            const container = document.getElementById('excelHistoryList');
-            const badge = document.getElementById('excelLogCountBadge');
-            if (!container || !badge) return;
-            badge.innerText = `${excelHistoryLogs.length} Kayıt`;
-
-            if (excelHistoryLogs.length === 0) {
-                container.innerHTML = `<p style="text-align:center; color:#94a3b8; font-size:12px; margin:10px 0;">Henüz Excel güncelleme kaydı yok.</p>`;
+            if (el.style.display === 'block') {
+                el.style.display = 'none';
+                el.innerHTML = ''; // Kapanınca DOM'u boşalt (sıfır bellek yükü)
                 return;
             }
-
-            const html = excelHistoryLogs.slice(0, 15).map(log => {
-                const dStr = log.date ? new Date(log.date).toLocaleString('tr-TR') : '-';
-                const userShort = (log.user || 'Sistem').split('@')[0];
-                const changes = Array.isArray(log.changes) ? log.changes : [];
-                const drawerRows = changes.map(ch => `
+            // Tembel yükleme (Lazy Render): Sadece tıklandığında satırları çiz
+            const log = excelHistoryLogs.find(x => x.key === key);
+            const changes = (log && Array.isArray(log.changes)) ? log.changes : [];
+            if (changes.length === 0) {
+                el.innerHTML = '<div style="color:#94a3b8;">Değişiklik satırı yok.</div>';
+            } else {
+                el.innerHTML = changes.map(ch => `
                     <div class="history-drawer-row">
                         <strong>${ch.mode === 'create' ? '🆕' : '✏️'} ${ch.name || '-'}</strong>
                         <div style="color:#475569; margin-top:2px;">${ch.summary || '-'}</div>
                     </div>`).join("");
+            }
+            el.style.display = 'block';
+        };
+
+        function renderExcelHistoryList() {
+            const container = document.getElementById('excelHistoryList');
+            const pagEl = document.getElementById('excelHistoryPagination');
+            const badge = document.getElementById('excelLogCountBadge');
+            if (!container || !badge) return;
+
+            const q = (document.getElementById('excelHistorySearch')?.value || "").toLocaleLowerCase('tr-TR').trim();
+            const filtered = q
+                ? excelHistoryLogs.filter(log => {
+                    const hdr = `${log.receiptId || ''} ${log.user || ''}`.toLocaleLowerCase('tr-TR');
+                    if (hdr.includes(q)) return true;
+                    return (Array.isArray(log.changes) ? log.changes : []).some(ch =>
+                        `${ch.name || ''} ${ch.summary || ''}`.toLocaleLowerCase('tr-TR').includes(q)
+                    );
+                })
+                : excelHistoryLogs;
+
+            badge.innerText = `${filtered.length} Kayıt`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#94a3b8; font-size:12px; margin:10px 0;">${q ? 'Aramaya uygun kayıt bulunamadı.' : 'Henüz Excel güncelleme kaydı yok.'}</p>`;
+                if (pagEl) pagEl.innerHTML = "";
+                return;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(filtered.length / EXCEL_HISTORY_PER_PAGE));
+            if (excelHistoryPage > totalPages) excelHistoryPage = totalPages;
+            const startIdx = (excelHistoryPage - 1) * EXCEL_HISTORY_PER_PAGE;
+            const pageSlice = filtered.slice(startIdx, startIdx + EXCEL_HISTORY_PER_PAGE);
+
+            const html = pageSlice.map(log => {
+                const dStr = log.date ? new Date(log.date).toLocaleString('tr-TR') : '-';
+                const userShort = (log.user || 'Sistem').split('@')[0];
+                const changeCount = Array.isArray(log.changes) ? log.changes.length : (log.totalCount || 0);
 
                 return `
                     <div class="history-item">
@@ -883,7 +969,7 @@
                         </div>
                         <div class="history-item-actions">
                             <button type="button" class="btn-report-mini" style="background:#0d9488;" onclick="toggleHistoryDrawer('${log.key}')">
-                                <i class="fas fa-list"></i> Detay (${changes.length})
+                                <i class="fas fa-list"></i> Detay (${changeCount})
                             </button>
                             <button type="button" class="btn-report-mini" style="background:#16a34a;" onclick="downloadChangeReportExcel('${log.key}')">
                                 <i class="fas fa-file-excel"></i> Excel Raporu
@@ -895,13 +981,35 @@
                                 <i class="fas fa-copy"></i> Kopyala
                             </button>
                         </div>
-                        <div class="history-drawer" id="hdrawer_${log.key}">
-                            ${drawerRows || '<div style="color:#94a3b8;">Değişiklik satırı yok.</div>'}
-                        </div>
+                        <div class="history-drawer" id="hdrawer_${log.key}"></div>
                     </div>`;
             }).join("");
 
             container.innerHTML = html;
+
+            if (pagEl) {
+                if (totalPages <= 1) {
+                    pagEl.innerHTML = "";
+                } else {
+                    const pages = [];
+                    const addP = (p) => { if (!pages.includes(p)) pages.push(p); };
+                    addP(1);
+                    for (let p = Math.max(2, excelHistoryPage - 2); p <= Math.min(totalPages - 1, excelHistoryPage + 2); p++) addP(p);
+                    addP(totalPages);
+                    pages.sort((a, b) => a - b);
+
+                    const btns = [];
+                    btns.push(`<button type="button" class="h-page-btn" ${excelHistoryPage === 1 ? 'disabled' : ''} onclick="goToExcelHistoryPage(${excelHistoryPage - 1})"><i class="fas fa-chevron-left"></i></button>`);
+                    let prev = 0;
+                    pages.forEach(p => {
+                        if (prev && p - prev > 1) btns.push(`<span style="color:#94a3b8; font-weight:800; padding:0 3px;">...</span>`);
+                        btns.push(`<button type="button" class="h-page-btn ${p === excelHistoryPage ? 'active' : ''}" onclick="goToExcelHistoryPage(${p})">${p}</button>`);
+                        prev = p;
+                    });
+                    btns.push(`<button type="button" class="h-page-btn" ${excelHistoryPage === totalPages ? 'disabled' : ''} onclick="goToExcelHistoryPage(${excelHistoryPage + 1})"><i class="fas fa-chevron-right"></i></button>`);
+                    pagEl.innerHTML = `<div class="history-pagination">${btns.join("")}<div class="h-page-info">Sayfa ${excelHistoryPage} / ${totalPages} (${startIdx + 1}–${Math.min(startIdx + EXCEL_HISTORY_PER_PAGE, filtered.length)} / ${filtered.length})</div></div>`;
+                }
+            }
         }
 
         function cleanCellText(v, fallback = "") {
