@@ -7,23 +7,34 @@
     <link rel="manifest" href="manifest.json">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        :root { --primary: #7098e2; --bg: #f4f7f6; --danger: #e74c3c; --success: #28a745; --dark: #2c3e50; --warning: #f39c12; --purple: #9b59b6; --info: #2980b9; }
-        body { font-family: -apple-system, system-ui, sans-serif; background: var(--bg); margin: 0; padding-bottom: 30px; }
+        :root { --primary: #7098e2; --bg: #f4f7f6; --danger: #e74c3c; --success: #28a745; --dark: #2c3e50; --warning: #f39c12; --purple: #9b59b6; --info: #2980b9; --teal: #0d9488; }
+        body { font-family: -apple-system, system-ui, sans-serif; background: var(--bg); margin: 0; padding-bottom: 40px; }
         .navbar { background: var(--primary); padding: 15px; display: flex; justify-content: space-around; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
         .navbar a { color: white; text-decoration: none; font-weight: bold; font-size: 12px; text-transform: uppercase; }
-        .container { padding: 15px; max-width: 600px; margin: auto; }
-        .header-title { text-align: center; color: var(--dark); margin-bottom: 16px; }
+        .container { padding: 15px; max-width: 650px; margin: auto; }
+        .header-title { text-align: center; color: var(--dark); margin-bottom: 14px; }
         .header-title h2 { margin: 0; font-size: 22px; }
         .header-title p { margin: 5px 0 0; color: #888; font-size: 13px; text-transform: uppercase; }
         
-        /* Arama ve Tür Sekmeleri */
-        .filter-box { background: white; padding: 12px; border-radius: 14px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); border: 1px solid #eee; }
-        .filter-box input { width: 100%; padding: 11px 14px; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; box-sizing: border-box; outline: none; margin-bottom: 10px; }
-        .tab-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-        .chip-btn { border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; padding: 7px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; transition: 0.15s; }
+        /* Arama ve Gelişmiş Filtre Paneli */
+        .filter-box { background: white; padding: 13px; border-radius: 15px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .filter-box input[type="text"], .filter-box select, .filter-box input[type="date"] {
+            width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; box-sizing: border-box; outline: none; background: #f8fafc; color: var(--dark); font-weight: 600;
+        }
+        .filter-box input[type="text"]:focus, .filter-box select:focus, .filter-box input[type="date"]:focus { border-color: var(--primary); background: white; }
+        .search-row { margin-bottom: 10px; }
+        .tab-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; -webkit-overflow-scrolling: touch; }
+        .chip-btn { border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; padding: 7px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: 0.15s; }
         .chip-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
 
-        .log-card { background: white; border-radius: 15px; padding: 15px; margin-bottom: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.03); border: 1px solid #eee; border-left: 6px solid #ccc; position: relative; transition: 0.15s; }
+        .adv-filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .adv-field label { display: block; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 3px; }
+        .custom-date-row { display: none; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .filter-actions-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e2e8f0; gap: 8px; flex-wrap: wrap; }
+        .result-meta { font-size: 11.5px; font-weight: 700; color: #475569; }
+        .btn-reset-filters { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 11px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+
+        .log-card { background: white; border-radius: 15px; padding: 14px; margin-bottom: 11px; box-shadow: 0 3px 6px rgba(0,0,0,0.03); border: 1px solid #eee; border-left: 6px solid #ccc; position: relative; transition: 0.15s; }
         .log-card.clickable { cursor: pointer; }
         .log-card.clickable:hover { background: #fcfdff; }
         .is-voided-card { text-decoration: line-through; opacity: 0.55; background: #fff5f5; border-left-color: #7f8c8d !important; }
@@ -35,20 +46,21 @@
         .bg-alis { border-left-color: var(--purple) !important; }
         .bg-tahsilat { border-left-color: var(--info) !important; }
         .bg-odeme { border-left-color: #16a085 !important; }
+        .bg-excel { border-left-color: var(--teal) !important; }
         
-        .badge { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 10px; font-weight: bold; color: white; margin-top: 8px; text-transform: uppercase; }
-        .log-header { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 10px; align-items: center; gap: 6px; flex-wrap: wrap; }
-        .user-tag { background: #f0f4ff; padding: 4px 10px; border-radius: 8px; font-weight: bold; color: var(--primary); }
-        .receipt-tag { font-family: monospace; font-weight: 800; font-size: 12px; background: #f1f5f9; color: var(--dark); padding: 3px 8px; border-radius: 6px; }
+        .badge { display: inline-block; padding: 4px 11px; border-radius: 20px; font-size: 10px; font-weight: 800; color: white; margin-top: 8px; text-transform: uppercase; }
+        .log-header { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 9px; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .user-tag { background: #f0f4ff; padding: 4px 9px; border-radius: 8px; font-weight: bold; color: var(--primary); }
+        .receipt-tag { font-family: monospace; font-weight: 800; font-size: 11.5px; background: #f1f5f9; color: var(--dark); padding: 3px 8px; border-radius: 6px; }
         
         .log-summary-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
         .log-total-box { text-align: right; }
-        .log-total-amount { font-size: 17px; font-weight: 800; color: var(--dark); }
+        .log-total-amount { font-size: 16px; font-weight: 800; color: var(--dark); }
         .log-expand-hint { font-size: 11px; color: var(--primary); font-weight: bold; display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 3px; }
         .log-card.expanded .chevron-icon { transform: rotate(180deg); }
         .chevron-icon { transition: transform 0.2s; }
 
-        .log-items-drawer { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e2e8f0; }
+        .log-items-drawer { display: none; margin-top: 11px; padding-top: 10px; border-top: 1px dashed #e2e8f0; }
         .log-card.expanded .log-items-drawer { display: block; }
         .drawer-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; gap: 8px; }
         .drawer-item:last-child { border-bottom: none; }
@@ -58,6 +70,48 @@
         .spec-kadro { background: #eef2ff; color: #4f46e5; }
         .spec-color { background: #f1f5f9; color: #475569; }
         .note-box { font-size: 12px; color: #475569; background: #f8fafc; padding: 5px 9px; border-radius: 6px; border-left: 3px solid var(--primary); font-style: italic; margin-top: 6px; }
+
+        /* Sayfalama (Pagination) Çubuğu */
+        .pagination-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin: 16px 0 10px;
+            background: white;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .pagination-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+        .page-btn {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--dark);
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.15s;
+        }
+        .page-btn:hover:not(:disabled) { background: #eef2ff; border-color: var(--primary); color: var(--primary); }
+        .page-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 6px rgba(112,152,226,0.35); }
+        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .page-dots { padding: 0 4px; color: #94a3b8; font-weight: 800; }
+        .page-info-sub { font-size: 11.5px; color: #64748b; font-weight: 700; }
     </style>
 </head>
 <body>
@@ -72,17 +126,69 @@
         <div class="header-title"><h2>YENİ ANKARA MOTOR</h2><p>Fatura & İşlem Geçmişi</p></div>
 
         <div class="filter-box">
-            <input type="text" id="logSearchInp" placeholder="Cari adı, Fatura No (#INV...), Marka veya Model ara..." oninput="window.applyLogFilter()">
+            <div class="search-row">
+                <input type="text" id="logSearchInp" placeholder="Cari adı, Fatura/Fiş No, Marka, Model, Renk veya Not ara..." oninput="window.onFilterChanged()">
+            </div>
+
             <div class="tab-chips">
-                <button class="chip-btn active" onclick="window.setLogTypeFilter('all', this)">Tümü</button>
-                <button class="chip-btn" onclick="window.setLogTypeFilter('Satış', this)">Satış Faturaları</button>
-                <button class="chip-btn" onclick="window.setLogTypeFilter('Alış', this)">Alış Faturaları</button>
-                <button class="chip-btn" onclick="window.setLogTypeFilter('Nakit', this)">Tahsilat / Ödeme</button>
-                <button class="chip-btn" onclick="window.setLogTypeFilter('Depo', this)">Depo Hareketleri</button>
+                <button class="chip-btn active" data-type="all" onclick="window.setLogTypeFilter('all', this)">Tümü</button>
+                <button class="chip-btn" data-type="Satış" onclick="window.setLogTypeFilter('Satış', this)">Satış Faturaları</button>
+                <button class="chip-btn" data-type="Alış" onclick="window.setLogTypeFilter('Alış', this)">Alış Faturaları</button>
+                <button class="chip-btn" data-type="Nakit" onclick="window.setLogTypeFilter('Nakit', this)">Tahsilat / Ödeme</button>
+                <button class="chip-btn" data-type="Depo" onclick="window.setLogTypeFilter('Depo', this)">Depo Hareketleri</button>
+                <button class="chip-btn" data-type="Dukkan63" onclick="window.setLogTypeFilter('Dukkan63', this)">Dükkan 63</button>
+                <button class="chip-btn" data-type="Excel" onclick="window.setLogTypeFilter('Excel', this)">Excel Güncelleme</button>
+                <button class="chip-btn" data-type="Iptal" onclick="window.setLogTypeFilter('Iptal', this)">İptaller</button>
+            </div>
+
+            <div class="adv-filter-grid">
+                <div class="adv-field">
+                    <label><i class="far fa-calendar-alt"></i> Tarih Dönemi</label>
+                    <select id="dateRangeFilter" onchange="window.onDatePresetChanged()">
+                        <option value="all">Tüm Zamanlar</option>
+                        <option value="today">Bugün</option>
+                        <option value="7d">Son 7 Gün</option>
+                        <option value="30d">Son 30 Gün</option>
+                        <option value="custom">Özel Tarih Aralığı</option>
+                    </select>
+                </div>
+                <div class="adv-field">
+                    <label><i class="fas fa-user"></i> Kullanıcı</label>
+                    <select id="userFilter" onchange="window.onFilterChanged()">
+                        <option value="all">Tüm Kullanıcılar</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="custom-date-row" id="customDateRow">
+                <div class="adv-field">
+                    <label>Başlangıç</label>
+                    <input type="date" id="dateFromInp" onchange="window.onFilterChanged()">
+                </div>
+                <div class="adv-field">
+                    <label>Bitiş</label>
+                    <input type="date" id="dateToInp" onchange="window.onFilterChanged()">
+                </div>
+            </div>
+
+            <div class="filter-actions-row">
+                <span class="result-meta" id="resultMetaText">Yükleniyor...</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <select id="pageSizeSelect" onchange="window.onPageSizeChanged()" style="width:auto; padding:5px 8px; font-size:11px;">
+                        <option value="20" selected>20 / Sayfa</option>
+                        <option value="50">50 / Sayfa</option>
+                        <option value="100">100 / Sayfa</option>
+                    </select>
+                    <button type="button" class="btn-reset-filters" onclick="window.resetAllFilters()">
+                        <i class="fas fa-undo"></i> Temizle
+                    </button>
+                </div>
             </div>
         </div>
 
         <div id="logList"><p style="text-align:center; padding:20px; color: #888;">Yükleniyor...</p></div>
+
+        <div id="paginationContainer"></div>
     </div>
 
     <script type="module">
@@ -146,10 +252,15 @@
             });
         }
         mountOfflineBanner(db);
+
         const listContainer = document.getElementById('logList');
+        const paginationContainer = document.getElementById('paginationContainer');
         const expandedLogIds = new Set();
         let allGroupedLogs = [];
+        let filteredLogs = [];
         let activeTypeFilter = 'all';
+        let currentPage = 1;
+        let itemsPerPage = 20;
 
         watchAuthOfflineSafe(auth, user => { fetchAllLogs(); });
 
@@ -169,7 +280,46 @@
             activeTypeFilter = filterType;
             document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
             if (btnEl) btnEl.classList.add('active');
+            currentPage = 1;
             window.applyLogFilter();
+        };
+
+        window.onDatePresetChanged = () => {
+            const val = document.getElementById('dateRangeFilter').value;
+            document.getElementById('customDateRow').style.display = (val === 'custom') ? 'grid' : 'none';
+            currentPage = 1;
+            window.applyLogFilter();
+        };
+
+        window.onFilterChanged = () => {
+            currentPage = 1;
+            window.applyLogFilter();
+        };
+
+        window.onPageSizeChanged = () => {
+            itemsPerPage = parseInt(document.getElementById('pageSizeSelect').value) || 20;
+            currentPage = 1;
+            renderCurrentPage();
+        };
+
+        window.resetAllFilters = () => {
+            document.getElementById('logSearchInp').value = "";
+            document.getElementById('dateRangeFilter').value = "all";
+            document.getElementById('customDateRow').style.display = "none";
+            document.getElementById('dateFromInp').value = "";
+            document.getElementById('dateToInp').value = "";
+            document.getElementById('userFilter').value = "all";
+            activeTypeFilter = 'all';
+            document.querySelectorAll('.chip-btn').forEach(b => b.classList.toggle('active', b.dataset.type === 'all'));
+            currentPage = 1;
+            window.applyLogFilter();
+        };
+
+        window.goToPage = (pageNum) => {
+            const totalPages = Math.max(1, Math.ceil(filteredLogs.length / itemsPerPage));
+            currentPage = Math.min(Math.max(1, pageNum), totalPages);
+            renderCurrentPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         function fetchAllLogs() {
@@ -178,10 +328,26 @@
             });
         }
 
+        function populateUserDropdown() {
+            const sel = document.getElementById('userFilter');
+            if (!sel) return;
+            const prevVal = sel.value;
+            const users = new Set();
+            allGroupedLogs.forEach(g => { if (g.user) users.add(g.user); });
+            const sorted = [...users].sort((a, b) => a.localeCompare(b, 'tr'));
+            const opts = ['<option value="all">Tüm Kullanıcılar</option>'];
+            sorted.forEach(u => { opts.push(`<option value="${u}">${u}</option>`); });
+            sel.innerHTML = opts.join("");
+            if (sorted.includes(prevVal)) sel.value = prevVal;
+        }
+
         function renderLogsFromSnapshot(snapshot) {
             if (!snapshot.exists()) {
                 allGroupedLogs = [];
+                filteredLogs = [];
+                document.getElementById('resultMetaText').innerText = "Toplam 0 işlem";
                 listContainer.innerHTML = "<p style='text-align:center; padding:20px; color:#888;'>Kayıt yok.</p>";
+                paginationContainer.innerHTML = "";
                 return;
             }
             
@@ -189,20 +355,24 @@
 
             snapshot.forEach((child) => {
                 const item = child.val();
+                if (!item || typeof item !== 'object') return;
                 item.key = child.key;
                 let rawType = item.type || item.actionType || "İşlem";
                 const isCommercial = (rawType === "Satış" || rawType === "Alış" || rawType === "Tahsilat" || rawType === "Ödeme");
+                const isExcelLog = rawType.toLowerCase().includes("excel");
                 const groupId = item.receiptId ? item.receiptId : (`SINGLE_${child.key}`);
 
                 if (!groupsMap.has(groupId)) {
                     let badgeClass = "yeni";
-                    if(rawType.toLowerCase().includes("giriş")) badgeClass = "depogiris";
-                    else if(rawType.toLowerCase().includes("çıkış")) badgeClass = "depocikis";
-                    else if(rawType.toLowerCase().includes("silme")) badgeClass = "silme";
-                    else if(rawType === "Satış") badgeClass = "satis";
-                    else if(rawType === "Alış") badgeClass = "alis";
-                    else if(rawType === "Tahsilat") badgeClass = "tahsilat";
-                    else if(rawType === "Ödeme") badgeClass = "odeme";
+                    const lowType = rawType.toLowerCase();
+                    if (isExcelLog) badgeClass = "excel";
+                    else if (lowType.includes("giriş")) badgeClass = "depogiris";
+                    else if (lowType.includes("çıkış")) badgeClass = "depocikis";
+                    else if (lowType.includes("silme")) badgeClass = "silme";
+                    else if (rawType === "Satış") badgeClass = "satis";
+                    else if (rawType === "Alış") badgeClass = "alis";
+                    else if (rawType === "Tahsilat") badgeClass = "tahsilat";
+                    else if (rawType === "Ödeme") badgeClass = "odeme";
 
                     let userName = (item.user && typeof item.user === 'string')
                         ? item.user.split('@')[0]
@@ -212,7 +382,9 @@
                         groupId: groupId,
                         receiptNo: item.receiptId || (isCommercial ? `FIS-${String(item.date || '').slice(-6)}` : null),
                         isCommercial: isCommercial,
+                        isExcelLog: isExcelLog,
                         rawType: rawType,
+                        warehouse: item.warehouse || "",
                         badgeClass: badgeClass,
                         user: userName,
                         cariName: item.cariName || "Belirsiz",
@@ -220,6 +392,9 @@
                         isVoided: item.status === 0,
                         voidedBy: item.voidedBy || null,
                         description: item.description || "",
+                        excelChanges: Array.isArray(item.excelChanges) ? item.excelChanges : null,
+                        updatedCount: item.updatedCount || 0,
+                        createdCount: item.createdCount || 0,
                         totalPrice: 0,
                         totalQty: 0,
                         items: []
@@ -240,35 +415,100 @@
 
             allGroupedLogs = Array.from(groupsMap.values());
             allGroupedLogs.sort((a, b) => b.timestamp - a.timestamp);
+            populateUserDropdown();
             window.applyLogFilter();
         }
 
-        window.applyLogFilter = () => {
-            const q = (document.getElementById('logSearchInp')?.value || "").toLowerCase().trim();
+        function getDateBounds() {
+            const preset = document.getElementById('dateRangeFilter')?.value || 'all';
+            if (preset === 'all') return { minTs: 0, maxTs: Infinity };
+            const now = new Date();
+            if (preset === 'today') {
+                const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                return { minTs: start, maxTs: Infinity };
+            }
+            if (preset === '7d') {
+                const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).getTime();
+                return { minTs: start, maxTs: Infinity };
+            }
+            if (preset === '30d') {
+                const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29).getTime();
+                return { minTs: start, maxTs: Infinity };
+            }
+            if (preset === 'custom') {
+                const fVal = document.getElementById('dateFromInp')?.value;
+                const tVal = document.getElementById('dateToInp')?.value;
+                const minTs = fVal ? new Date(fVal + 'T00:00:00').getTime() : 0;
+                const maxTs = tVal ? new Date(tVal + 'T23:59:59.999').getTime() : Infinity;
+                return { minTs, maxTs };
+            }
+            return { minTs: 0, maxTs: Infinity };
+        }
 
-            const filtered = allGroupedLogs.filter(g => {
+        window.applyLogFilter = () => {
+            const q = (document.getElementById('logSearchInp')?.value || "").toLocaleLowerCase('tr-TR').trim();
+            const selectedUser = document.getElementById('userFilter')?.value || 'all';
+            const { minTs, maxTs } = getDateBounds();
+
+            filteredLogs = allGroupedLogs.filter(g => {
+                // 1. Tür Filtresi
                 let typeMatch = true;
                 if (activeTypeFilter === 'Satış') typeMatch = (g.rawType === 'Satış');
                 else if (activeTypeFilter === 'Alış') typeMatch = (g.rawType === 'Alış');
                 else if (activeTypeFilter === 'Nakit') typeMatch = (g.rawType === 'Tahsilat' || g.rawType === 'Ödeme');
-                else if (activeTypeFilter === 'Depo') typeMatch = !g.isCommercial;
+                else if (activeTypeFilter === 'Depo') typeMatch = (!g.isCommercial && !g.isExcelLog);
+                else if (activeTypeFilter === 'Dukkan63') {
+                    const lowTxt = `${g.rawType} ${g.warehouse} ${g.cariName}`.toLocaleLowerCase('tr-TR');
+                    typeMatch = lowTxt.includes('dükkan 63') || lowTxt.includes('dukkan 63');
+                }
+                else if (activeTypeFilter === 'Excel') typeMatch = g.isExcelLog;
+                else if (activeTypeFilter === 'Iptal') typeMatch = g.isVoided;
 
                 if (!typeMatch) return false;
-                if (!q) return true;
 
-                const headerText = `${g.receiptNo || ''} ${g.cariName || ''} ${g.rawType || ''} ${g.description || ''} ${g.user || ''}`.toLowerCase();
+                // 2. Kullanıcı Filtresi
+                if (selectedUser !== 'all' && g.user !== selectedUser) return false;
+
+                // 3. Tarih Filtresi
+                if (minTs > 0 && (g.timestamp || 0) < minTs) return false;
+                if (maxTs < Infinity && (g.timestamp || 0) > maxTs) return false;
+
+                // 4. Metin Arama
+                if (!q) return true;
+                const headerText = `${g.receiptNo || ''} ${g.cariName || ''} ${g.rawType || ''} ${g.description || ''} ${g.user || ''} ${g.warehouse || ''}`.toLocaleLowerCase('tr-TR');
                 if (headerText.includes(q)) return true;
 
-                return g.items.some(it => (`${it.brand || ''} ${it.model || ''} ${it.color || ''} ${it.frame || ''}`).toLowerCase().includes(q));
+                if (g.excelChanges && g.excelChanges.some(ec => `${ec.name || ''} ${ec.summary || ''}`.toLocaleLowerCase('tr-TR').includes(q))) {
+                    return true;
+                }
+
+                return g.items.some(it => (`${it.brand || ''} ${it.model || ''} ${it.color || ''} ${it.frame || ''}`).toLocaleLowerCase('tr-TR').includes(q));
             });
 
-            listContainer.innerHTML = "";
-            if (filtered.length === 0) {
-                listContainer.innerHTML = "<p style='text-align:center; padding:20px; color:#888;'>Filtreye uygun işlem bulunamadı.</p>";
+            const totalPages = Math.max(1, Math.ceil(filteredLogs.length / itemsPerPage));
+            if (currentPage > totalPages) currentPage = totalPages;
+            renderCurrentPage();
+        };
+
+        function renderCurrentPage() {
+            const totalCount = filteredLogs.length;
+            const totalPages = Math.max(1, Math.ceil(totalCount / itemsPerPage));
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const endIdx = Math.min(startIdx + itemsPerPage, totalCount);
+            const pageSlice = filteredLogs.slice(startIdx, endIdx);
+
+            const metaEl = document.getElementById('resultMetaText');
+            if (totalCount === 0) {
+                metaEl.innerText = "0 işlem bulundu";
+                listContainer.innerHTML = "<p style='text-align:center; padding:25px; color:#888;'>Filtreye uygun işlem bulunamadı.</p>";
+                paginationContainer.innerHTML = "";
                 return;
             }
+            metaEl.innerText = `Toplam ${totalCount} işlem • ${startIdx + 1}-${endIdx} arası (Sayfa ${currentPage}/${totalPages})`;
 
-            filtered.forEach(g => {
+            const htmlParts = [];
+
+            pageSlice.forEach(g => {
                 const cardStyle = g.isVoided ? "is-voided-card" : `bg-${g.badgeClass}`;
                 const displayType = g.rawType.toUpperCase() + (g.isVoided ? " (İPTAL)" : "");
                 const voidInfo = (g.isVoided && g.voidedBy)
@@ -276,44 +516,81 @@
                     : "";
                 const noteHtml = g.description ? `<div class="note-box"><i class="far fa-sticky-note"></i> ${g.description}</div>` : "";
                 const isExpanded = expandedLogIds.has(g.groupId);
+                const dateText = g.timestamp ? new Date(g.timestamp).toLocaleString('tr-TR') : 'Tarih yok';
 
-                if (g.isCommercial) {
+                if (g.isExcelLog) {
+                    const changes = g.excelChanges || [];
+                    const rowsHtml = changes.map(ch => `
+                        <div class="drawer-item">
+                            <div>
+                                <strong>${ch.name || '-'}</strong>
+                                <div style="font-size:11px; color:#475569; margin-top:2px;">${ch.summary || '-'}</div>
+                            </div>
+                            <span class="mini-spec" style="background:${ch.mode === 'create' ? '#dcfce7;color:#15803d' : '#dbeafe;color:#1d4ed8'}; white-space:nowrap;">${ch.mode === 'create' ? 'YENİ' : 'GÜNCEL'}</span>
+                        </div>`).join("");
+
+                    htmlParts.push(`
+                        <div class="log-card clickable ${cardStyle} ${isExpanded ? 'expanded' : ''}" id="log-card-${g.groupId}" onclick="window.toggleLogDrawer('${g.groupId}')">
+                            <div class="log-header">
+                                <span><i class="far fa-clock"></i> ${dateText}</span>
+                                <div>
+                                    ${g.receiptNo ? `<span class="receipt-tag">#${g.receiptNo}</span>` : ''}
+                                    <span class="user-tag"><i class="fas fa-user"></i> ${g.user}</span>
+                                </div>
+                            </div>
+                            <div class="log-body">
+                                <div class="log-summary-row">
+                                    <div>
+                                        <strong style="font-size:15px; color:var(--dark);"><i class="fas fa-file-excel" style="color:var(--teal);"></i> Excel Toplu Güncelleme</strong>
+                                        <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                                            Güncellenen: <b>${g.updatedCount}</b> • Yeni Eklenen: <b>${g.createdCount}</b>
+                                        </div>
+                                    </div>
+                                    <div class="log-expand-hint">Detaylar <i class="fas fa-chevron-down chevron-icon"></i></div>
+                                </div>
+                                ${noteHtml}
+                                <div class="badge" style="background:var(--teal)">${displayType}</div>
+                            </div>
+                            <div class="log-items-drawer">
+                                <div style="font-size:10px; font-weight:bold; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Değişen Ürünler (${changes.length}):</div>
+                                ${rowsHtml || '<div style="font-size:12px; color:#888;">Detay kaydı yok.</div>'}
+                            </div>
+                        </div>`);
+                } else if (g.isCommercial) {
                     const isCash = (g.rawType === "Tahsilat" || g.rawType === "Ödeme");
-                    let drawerRowsHtml = "";
-                    g.items.forEach(it => {
+                    const drawerRowsHtml = g.items.map(it => {
                         if (isCash) {
-                            drawerRowsHtml += `
+                            return `
                                 <div class="drawer-item">
                                     <div><strong>${g.rawType} Makbuzu</strong></div>
                                     <div style="font-weight:bold;">${it.price.toLocaleString('tr-TR')} ₺</div>
                                 </div>`;
-                        } else {
-                            const jantText = (it.wheel && it.wheel !== "-") ? `${it.wheel}"` : "-";
-                            const kadroText = (it.frame && it.frame !== "-") ? it.frame : "-";
-                            drawerRowsHtml += `
-                                <div class="drawer-item">
-                                    <div>
-                                        <strong>${it.brand || ''} ${it.model || ''}</strong>
-                                        <div class="drawer-specs">
-                                            <span class="mini-spec spec-color">${it.color || '-'}</span>
-                                            <span class="mini-spec spec-jant">Jant: ${jantText}</span>
-                                            <span class="mini-spec spec-kadro">Kadro: ${kadroText}</span>
-                                        </div>
-                                    </div>
-                                    <div style="text-align:right;">
-                                        <div style="color:#64748b; font-size:11px;">${it.qty} Adet x ${it.unitPrice.toLocaleString('tr-TR')} ₺</div>
-                                        <div style="font-weight:bold; color:var(--dark);">${it.price.toLocaleString('tr-TR')} ₺</div>
-                                    </div>
-                                </div>`;
                         }
-                    });
+                        const jantText = (it.wheel && it.wheel !== "-") ? `${it.wheel}"` : "-";
+                        const kadroText = (it.frame && it.frame !== "-") ? it.frame : "-";
+                        return `
+                            <div class="drawer-item">
+                                <div>
+                                    <strong>${it.brand || ''} ${it.model || ''}</strong>
+                                    <div class="drawer-specs">
+                                        <span class="mini-spec spec-color">${it.color || '-'}</span>
+                                        <span class="mini-spec spec-jant">Jant: ${jantText}</span>
+                                        <span class="mini-spec spec-kadro">Kadro: ${kadroText}</span>
+                                    </div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <div style="color:#64748b; font-size:11px;">${it.qty} Adet x ${it.unitPrice.toLocaleString('tr-TR')} ₺</div>
+                                    <div style="font-weight:bold; color:var(--dark);">${it.price.toLocaleString('tr-TR')} ₺</div>
+                                </div>
+                            </div>`;
+                    }).join("");
 
                     const badgeColor = g.badgeClass === 'satis' ? '#d35400' : `var(--${g.badgeClass})`;
 
-                    listContainer.innerHTML += `
+                    htmlParts.push(`
                         <div class="log-card clickable ${cardStyle} ${isExpanded ? 'expanded' : ''}" id="log-card-${g.groupId}" onclick="window.toggleLogDrawer('${g.groupId}')">
                             <div class="log-header">
-                                <span><i class="far fa-clock"></i> ${g.timestamp ? new Date(g.timestamp).toLocaleString('tr-TR') : 'Tarih yok'}</span>
+                                <span><i class="far fa-clock"></i> ${dateText}</span>
                                 <div>
                                     ${g.receiptNo ? `<span class="receipt-tag">#${g.receiptNo}</span>` : ''}
                                     <span class="user-tag"><i class="fas fa-user"></i> ${g.user}</span>
@@ -340,32 +617,28 @@
                                 <div style="font-size:10px; font-weight:bold; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Fatura İçeriği:</div>
                                 ${drawerRowsHtml}
                             </div>
-                        </div>`;
+                        </div>`);
                 } else {
-                    // Depo Giriş / Çıkış / Silme kayıtları (Toplu DEPO fişlerini de destekler)
                     const first = g.items[0] || {};
                     const badgeColor = g.badgeClass === 'depogiris' ? 'var(--success)'
                         : (g.badgeClass === 'depocikis' ? 'var(--danger)'
                         : (g.badgeClass === 'silme' ? 'var(--dark)' : `var(--${g.badgeClass})`));
                     if (g.items.length > 1) {
-                        let depoRowsHtml = "";
-                        g.items.forEach(it => {
-                            depoRowsHtml += `
-                                <div class="drawer-item">
-                                    <div>
-                                        <strong>${it.brand || ''} ${it.model || ''}</strong>
-                                        <div class="drawer-specs">
-                                            <span class="mini-spec spec-color">${it.color || '-'}</span>
-                                            <span class="mini-spec spec-kadro">Kadro: ${it.frame || '-'}</span>
-                                        </div>
+                        const depoRowsHtml = g.items.map(it => `
+                            <div class="drawer-item">
+                                <div>
+                                    <strong>${it.brand || ''} ${it.model || ''}</strong>
+                                    <div class="drawer-specs">
+                                        <span class="mini-spec spec-color">${it.color || '-'}</span>
+                                        <span class="mini-spec spec-kadro">Kadro: ${it.frame || '-'}</span>
                                     </div>
-                                    <div style="font-weight:bold;">${it.qty} Adet</div>
-                                </div>`;
-                        });
-                        listContainer.innerHTML += `
+                                </div>
+                                <div style="font-weight:bold;">${it.qty} Adet</div>
+                            </div>`).join("");
+                        htmlParts.push(`
                             <div class="log-card clickable ${cardStyle} ${isExpanded ? 'expanded' : ''}" id="log-card-${g.groupId}" onclick="window.toggleLogDrawer('${g.groupId}')">
                                 <div class="log-header">
-                                    <span><i class="far fa-clock"></i> ${g.timestamp ? new Date(g.timestamp).toLocaleString('tr-TR') : 'Tarih yok'}</span>
+                                    <span><i class="far fa-clock"></i> ${dateText}</span>
                                     <div>
                                         ${g.receiptNo ? `<span class="receipt-tag">#${g.receiptNo}</span>` : ''}
                                         <span class="user-tag"><i class="fas fa-user"></i> ${g.user}</span>
@@ -383,12 +656,12 @@
                                     <div class="badge" style="background:${g.isVoided ? '#7f8c8d' : badgeColor}">${displayType}</div>
                                 </div>
                                 <div class="log-items-drawer">${depoRowsHtml}</div>
-                            </div>`;
+                            </div>`);
                     } else {
-                        listContainer.innerHTML += `
+                        htmlParts.push(`
                             <div class="log-card ${cardStyle}">
                                 <div class="log-header">
-                                    <span><i class="far fa-clock"></i> ${g.timestamp ? new Date(g.timestamp).toLocaleString('tr-TR') : 'Tarih yok'}</span>
+                                    <span><i class="far fa-clock"></i> ${dateText}</span>
                                     <div>
                                         ${g.receiptNo ? `<span class="receipt-tag">#${g.receiptNo}</span>` : ''}
                                         <span class="user-tag"><i class="fas fa-user"></i> ${g.user}</span>
@@ -402,11 +675,51 @@
                                     ${voidInfo}
                                     <div class="badge" style="background:${g.isVoided ? '#7f8c8d' : badgeColor}">${displayType}</div>
                                 </div>
-                            </div>`;
+                            </div>`);
                     }
                 }
             });
-        };
+
+            listContainer.innerHTML = htmlParts.join("");
+            renderPaginationBar(totalPages, totalCount, startIdx + 1, endIdx);
+        }
+
+        function renderPaginationBar(totalPages, totalCount, fromIdx, toIdx) {
+            if (totalPages <= 1) {
+                paginationContainer.innerHTML = "";
+                return;
+            }
+
+            const pagesToShow = [];
+            const addPage = (p) => { if (!pagesToShow.includes(p)) pagesToShow.push(p); };
+
+            addPage(1);
+            for (let p = Math.max(2, currentPage - 2); p <= Math.min(totalPages - 1, currentPage + 2); p++) {
+                addPage(p);
+            }
+            addPage(totalPages);
+            pagesToShow.sort((a, b) => a - b);
+
+            const btns = [];
+            btns.push(`<button type="button" class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="window.goToPage(${currentPage - 1})"><i class="fas fa-chevron-left"></i></button>`);
+
+            let prev = 0;
+            pagesToShow.forEach(p => {
+                if (prev && p - prev > 1) {
+                    btns.push(`<span class="page-dots">...</span>`);
+                }
+                btns.push(`<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" onclick="window.goToPage(${p})">${p}</button>`);
+                prev = p;
+            });
+
+            btns.push(`<button type="button" class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="window.goToPage(${currentPage + 1})"><i class="fas fa-chevron-right"></i></button>`);
+
+            paginationContainer.innerHTML = `
+                <div class="pagination-wrap">
+                    <div class="pagination-bar">${btns.join("")}</div>
+                    <div class="page-info-sub">Sayfa ${currentPage} / ${totalPages} • ${fromIdx}–${toIdx} / Toplam ${totalCount} İşlem</div>
+                </div>`;
+        }
     </script>
 </body>
 </html>

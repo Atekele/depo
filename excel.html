@@ -267,6 +267,89 @@
             font-weight: 700;
             text-align: center;
         }
+        .mail-status-box {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+        }
+        .report-quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .btn-report-mini {
+            border: none;
+            padding: 8px 11px;
+            border-radius: 9px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: white;
+        }
+
+        /* Son Excel Güncelleme Kayıtları Kartı */
+        .history-card {
+            background: white;
+            padding: 16px;
+            border-radius: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            margin-top: 18px;
+        }
+        .history-card h3 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .history-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #0d9488;
+            border-radius: 12px;
+            padding: 11px 12px;
+            margin-bottom: 9px;
+        }
+        .history-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .history-item-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .history-drawer {
+            display: none;
+            margin-top: 9px;
+            padding-top: 8px;
+            border-top: 1px dashed #cbd5e1;
+            max-height: 220px;
+            overflow-y: auto;
+            font-size: 11.5px;
+        }
+        .history-drawer-row {
+            padding: 5px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .history-drawer-row:last-child { border-bottom: none; }
 
         .preview-footer {
             background: white;
@@ -340,7 +423,17 @@
         <div class="info-box">
             <strong>⚠️ ÖNEMLİ NOT & GÜVENLİK KURALI:</strong><br>
             • Ön İzleme ekranında <b>Ana Depo Stok</b>, <b>Dükkan 63 Stok</b>, <b>Satış Fiyatı</b>, <b>Alış Fiyatı</b>, <b>Barkod</b> ve <b>Yeni Ürün Ekleme</b> seçeneklerinden istediklerinizi açıp kapatabilirsiniz.<br>
-            • Ayrıca listedeki her ürünün solundaki onay kutusunu işaretleyerek veya kaldırarak sadece istediğiniz ürünlerin güncellenmesini sağlayabilirsiniz.
+            • Güncelleme tamamlandığında yapılan tüm değişiklikler (eski → yeni değerler ve ± farklar) tek bir özet kayıt olarak kaydedilir ve <b>atekele56@gmail.com</b> adresine otomatik rapor maili gönderilir.
+        </div>
+
+        <div class="history-card">
+            <h3>
+                <span><i class="fas fa-history" style="color:#0d9488;"></i> Son Excel Güncelleme Kayıtları</span>
+                <span id="excelLogCountBadge" style="font-size:11px; background:#f0fdfa; color:#0f766e; padding:3px 8px; border-radius:12px;">0 Kayıt</span>
+            </h3>
+            <div id="excelHistoryList">
+                <p style="text-align:center; color:#94a3b8; font-size:12px; margin:10px 0;">Henüz Excel güncelleme kaydı yok.</p>
+            </div>
         </div>
     </div>
 
@@ -502,7 +595,10 @@
         }
         mountOfflineBanner(db);
 
+        const REPORT_EMAIL_TO = "atekele56@gmail.com";
         let allProducts = [];
+        let excelHistoryLogs = [];
+        let lastCompletedReport = null;
         let lastUploadedRows = [];
         let lastUploadedCols = {};
         let pendingPlan = { toUpdate: [], toCreate: [], unchanged: [], detectedCols: {} };
@@ -514,7 +610,299 @@
                 allProducts = [];
                 snap.forEach(c => { let p = c.val(); p.key = c.key; allProducts.push(p); });
             });
+            onValueWithCache(db, 'excel_logs', snap => {
+                excelHistoryLogs = [];
+                if (snap.exists()) {
+                    snap.forEach(c => {
+                        const row = c.val();
+                        if (row) { row.key = c.key; excelHistoryLogs.push(row); }
+                    });
+                }
+                excelHistoryLogs.sort((a, b) => (b.date || 0) - (a.date || 0));
+                renderExcelHistoryList();
+            });
         });
+
+        function formatSignedDiff(delta, unit = "") {
+            if (!delta) return "0" + unit;
+            const sign = delta > 0 ? "+" : "";
+            return `${sign}${delta.toLocaleString('tr-TR')}${unit}`;
+        }
+
+        function buildDetailedReportObject(receiptId, nowTs, userEmail, updList, crtList) {
+            const changes = [];
+
+            updList.forEach(u => {
+                const m = u.meta || {};
+                const parts = [];
+                if (m.sellChanged) parts.push(`Satış: ${m.oldSell.toLocaleString('tr-TR')} → ${m.newSell.toLocaleString('tr-TR')} ₺ (${formatSignedDiff(m.newSell - m.oldSell, ' ₺')})`);
+                if (m.buyChanged) parts.push(`Alış: ${m.oldBuy.toLocaleString('tr-TR')} → ${m.newBuy.toLocaleString('tr-TR')} ₺ (${formatSignedDiff(m.newBuy - m.oldBuy, ' ₺')})`);
+                if (m.anaChanged) parts.push(`Ana Depo: ${m.oldAna} → ${m.newAna} (${formatSignedDiff(m.newAna - m.oldAna)})`);
+                if (m.d63Changed) parts.push(`Dükkan 63: ${m.oldD63} → ${m.newD63} (${formatSignedDiff(m.newD63 - m.oldD63)})`);
+                if (m.barcodeChanged) parts.push(`Barkod: ${m.oldBarcode} → ${m.newBarcode}`);
+
+                changes.push({
+                    mode: 'update',
+                    name: `${u.brand || ''} ${u.model || ''} (${u.color || '-'} | K:${u.frame || '-'} | J:${u.wheel || '-'})`.trim(),
+                    brand: u.brand || '',
+                    model: u.model || '',
+                    color: u.color || '-',
+                    frame: u.frame || '-',
+                    wheel: u.wheel || '-',
+                    oldAna: m.oldAna ?? 0,
+                    newAna: m.newAna ?? 0,
+                    deltaAna: (m.newAna ?? 0) - (m.oldAna ?? 0),
+                    oldD63: m.oldD63 ?? 0,
+                    newD63: m.newD63 ?? 0,
+                    deltaD63: (m.newD63 ?? 0) - (m.oldD63 ?? 0),
+                    oldBuy: m.oldBuy ?? 0,
+                    newBuy: m.newBuy ?? 0,
+                    oldSell: m.oldSell ?? 0,
+                    newSell: m.newSell ?? 0,
+                    summary: parts.join(" | ")
+                });
+            });
+
+            crtList.forEach(c => {
+                const pl = c.payload || {};
+                const summary = `YENİ ÜRÜN • Ana Depo: ${pl.stock || 0} | Dükkan 63: ${pl.stock_dukkan63 || 0} | Alış: ${(pl.buy_price || 0).toLocaleString('tr-TR')} ₺ | Satış: ${(pl.sell_price || 0).toLocaleString('tr-TR')} ₺`;
+                changes.push({
+                    mode: 'create',
+                    name: `${c.brand || ''} ${c.model || ''} (${c.color || '-'} | K:${c.frame || '-'} | J:${c.wheel || '-'})`.trim(),
+                    brand: c.brand || '',
+                    model: c.model || '',
+                    color: c.color || '-',
+                    frame: c.frame || '-',
+                    wheel: c.wheel || '-',
+                    oldAna: 0,
+                    newAna: pl.stock || 0,
+                    deltaAna: pl.stock || 0,
+                    oldD63: 0,
+                    newD63: pl.stock_dukkan63 || 0,
+                    deltaD63: pl.stock_dukkan63 || 0,
+                    oldBuy: 0,
+                    newBuy: pl.buy_price || 0,
+                    oldSell: 0,
+                    newSell: pl.sell_price || 0,
+                    summary
+                });
+            });
+
+            return {
+                receiptId,
+                date: nowTs,
+                user: userEmail,
+                updatedCount: updList.length,
+                createdCount: crtList.length,
+                totalCount: changes.length,
+                changes
+            };
+        }
+
+        function buildTextReport(rep) {
+            if (!rep) return "";
+            const dStr = rep.date ? new Date(rep.date).toLocaleString('tr-TR') : new Date().toLocaleString('tr-TR');
+            const lines = [
+                "YENİ ANKARA MOTOR - EXCEL TOPLU GÜNCELLEME RAPORU",
+                "==================================================",
+                `Fiş No: #${rep.receiptId}`,
+                `Tarih: ${dStr}`,
+                `İşlemi Yapan: ${rep.user || 'Sistem'}`,
+                `Özet: ${rep.updatedCount || 0} Güncellenen Ürün | ${rep.createdCount || 0} Yeni Ürün (Toplam ${rep.totalCount || 0})`,
+                ""
+            ];
+            (rep.changes || []).forEach((ch, idx) => {
+                const tag = ch.mode === 'create' ? '[YENİ]' : '[GÜNCELLEME]';
+                lines.push(`${idx + 1}. ${tag} ${ch.name}`);
+                lines.push(`   -> ${ch.summary}`);
+            });
+            return lines.join("\n");
+        }
+
+        window.downloadChangeReportExcel = (repOrKey) => {
+            const rep = typeof repOrKey === 'string'
+                ? excelHistoryLogs.find(x => x.key === repOrKey || x.receiptId === repOrKey)
+                : (repOrKey || lastCompletedReport);
+            if (!rep || !Array.isArray(rep.changes) || rep.changes.length === 0) {
+                return alert("İndirilecek değişiklik raporu bulunamadı.");
+            }
+            const rows = rep.changes.map(ch => ({
+                "İŞLEM": ch.mode === 'create' ? "YENİ ÜRÜN" : "GÜNCELLEME",
+                "MARKA": ch.brand || "",
+                "MODEL": ch.model || "",
+                "RENK": ch.color || "-",
+                "KADRO": ch.frame || "-",
+                "JANT": ch.wheel || "-",
+                "ANA DEPO (ESKİ)": ch.oldAna ?? 0,
+                "ANA DEPO (YENİ)": ch.newAna ?? 0,
+                "ANA DEPO FARK (±)": formatSignedDiff(ch.deltaAna ?? 0),
+                "DÜKKAN 63 (ESKİ)": ch.oldD63 ?? 0,
+                "DÜKKAN 63 (YENİ)": ch.newD63 ?? 0,
+                "DÜKKAN 63 FARK (±)": formatSignedDiff(ch.deltaD63 ?? 0),
+                "ALIŞ (ESKİ)": ch.oldBuy ?? 0,
+                "ALIŞ (YENİ)": ch.newBuy ?? 0,
+                "SATIŞ (ESKİ)": ch.oldSell ?? 0,
+                "SATIŞ (YENİ)": ch.newSell ?? 0,
+                "DEĞİŞİKLİK ÖZETİ": ch.summary || ""
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "DegisiklikRaporu");
+            XLSX.writeFile(wb, `Degisiklik_Raporu_${rep.receiptId || Date.now()}.xlsx`);
+        };
+
+        window.copyTextReport = async (repOrKey) => {
+            const rep = typeof repOrKey === 'string'
+                ? excelHistoryLogs.find(x => x.key === repOrKey || x.receiptId === repOrKey)
+                : (repOrKey || lastCompletedReport);
+            if (!rep) return;
+            const txt = buildTextReport(rep);
+            try {
+                await navigator.clipboard.writeText(txt);
+                alert("Değişiklik raporu panoya kopyalandı!");
+            } catch (e) {
+                prompt("Rapor metni (Kopyalamak için Ctrl+C):", txt);
+            }
+        };
+
+        window.openMailtoReport = (repOrKey) => {
+            const rep = typeof repOrKey === 'string'
+                ? excelHistoryLogs.find(x => x.key === repOrKey || x.receiptId === repOrKey)
+                : (repOrKey || lastCompletedReport);
+            if (!rep) return;
+            const subj = encodeURIComponent(`Yeni Ankara Motor - Excel Güncelleme Raporu (#${rep.receiptId})`);
+            const fullText = buildTextReport(rep);
+            const body = encodeURIComponent(fullText.length > 1800 ? fullText.slice(0, 1800) + "\n\n...(Tam liste için Excel raporunu indirin)" : fullText);
+            window.location.href = `mailto:${REPORT_EMAIL_TO}?subject=${subj}&body=${body}`;
+        };
+
+        window.sendReportEmailAuto = async (repOrKey, statusElId = 'mailStatusBox') => {
+            const rep = typeof repOrKey === 'string'
+                ? excelHistoryLogs.find(x => x.key === repOrKey || x.receiptId === repOrKey)
+                : (repOrKey || lastCompletedReport);
+            if (!rep) return;
+
+            const statusEl = statusElId ? document.getElementById(statusElId) : null;
+            if (statusEl) {
+                statusEl.style.background = '#eff6ff';
+                statusEl.style.color = '#1e40af';
+                statusEl.style.borderColor = '#bfdbfe';
+                statusEl.innerHTML = `<i class="fas fa-paper-plane fa-pulse"></i> <b>${REPORT_EMAIL_TO}</b> adresine değişiklik raporu gönderiliyor...`;
+            }
+
+            if (!navigator.onLine) {
+                if (statusEl) {
+                    statusEl.style.background = '#fff7ed';
+                    statusEl.style.color = '#c2410c';
+                    statusEl.style.borderColor = '#fed7aa';
+                    statusEl.innerHTML = `<i class="fas fa-wifi"></i> İnternet yok — Mail gönderilemedi. Rapor aşağıya kaydedildi, internet gelince tekrar gönderebilirsiniz.`;
+                }
+                return false;
+            }
+
+            try {
+                const textReport = buildTextReport(rep);
+                const dStr = rep.date ? new Date(rep.date).toLocaleString('tr-TR') : new Date().toLocaleString('tr-TR');
+                const resp = await fetch(`https://formsubmit.co/ajax/${REPORT_EMAIL_TO}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        _subject: `Yeni Ankara Motor - Excel Güncelleme Raporu (#${rep.receiptId})`,
+                        _template: "box",
+                        _captcha: "false",
+                        "Fiş No": `#${rep.receiptId}`,
+                        "Tarih": dStr,
+                        "İşlemi Yapan": rep.user || "Sistem",
+                        "Özet": `${rep.updatedCount || 0} Güncellenen | ${rep.createdCount || 0} Yeni Ürün`,
+                        "Detaylı Değişiklik Raporu": textReport
+                    })
+                });
+                const resJson = await resp.json().catch(() => ({}));
+                if (resp.ok && (resJson.success === "true" || resJson.success === true || resp.status === 200)) {
+                    if (statusEl) {
+                        statusEl.style.background = '#f0fdf4';
+                        statusEl.style.color = '#166534';
+                        statusEl.style.borderColor = '#86efac';
+                        statusEl.innerHTML = `<i class="fas fa-check-circle"></i> Rapor <b>${REPORT_EMAIL_TO}</b> adresine gönderildi!<br><span style="font-size:10.5px; font-weight:600; opacity:0.85;">(İlk kullanımda FormSubmit aktivasyon mailini 1 kez onaylamanız gerekir; sonrakiler otomatik düşer.)</span>`;
+                    }
+                    return true;
+                }
+                throw new Error(resJson.message || "Sunucu yanıtı alınamadı");
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.style.background = '#fff7ed';
+                    statusEl.style.color = '#c2410c';
+                    statusEl.style.borderColor = '#fed7aa';
+                    statusEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Otomatik mail gönderilemedi (${err.message}). Aşağıdan Excel indirip veya <b>Gmail ile Aç</b> butonunu kullanabilirsiniz.`;
+                }
+                return false;
+            }
+        };
+
+        window.toggleHistoryDrawer = (key) => {
+            const el = document.getElementById(`hdrawer_${key}`);
+            if (!el) return;
+            el.style.display = el.style.display === 'block' ? 'none' : 'block';
+        };
+
+        function renderExcelHistoryList() {
+            const container = document.getElementById('excelHistoryList');
+            const badge = document.getElementById('excelLogCountBadge');
+            if (!container || !badge) return;
+            badge.innerText = `${excelHistoryLogs.length} Kayıt`;
+
+            if (excelHistoryLogs.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#94a3b8; font-size:12px; margin:10px 0;">Henüz Excel güncelleme kaydı yok.</p>`;
+                return;
+            }
+
+            const html = excelHistoryLogs.slice(0, 15).map(log => {
+                const dStr = log.date ? new Date(log.date).toLocaleString('tr-TR') : '-';
+                const userShort = (log.user || 'Sistem').split('@')[0];
+                const changes = Array.isArray(log.changes) ? log.changes : [];
+                const drawerRows = changes.map(ch => `
+                    <div class="history-drawer-row">
+                        <strong>${ch.mode === 'create' ? '🆕' : '✏️'} ${ch.name || '-'}</strong>
+                        <div style="color:#475569; margin-top:2px;">${ch.summary || '-'}</div>
+                    </div>`).join("");
+
+                return `
+                    <div class="history-item">
+                        <div class="history-item-top">
+                            <div>
+                                <strong style="color:var(--dark); font-family:monospace;">#${log.receiptId || '-'}</strong>
+                                <div style="color:#64748b; font-size:11px; margin-top:2px;"><i class="far fa-clock"></i> ${dStr} • <i class="fas fa-user"></i> ${userShort}</div>
+                            </div>
+                            <div style="text-align:right; font-size:11px; font-weight:800;">
+                                <span style="color:#1d4ed8;">${log.updatedCount || 0} Güncel</span> •
+                                <span style="color:#15803d;">${log.createdCount || 0} Yeni</span>
+                            </div>
+                        </div>
+                        <div class="history-item-actions">
+                            <button type="button" class="btn-report-mini" style="background:#0d9488;" onclick="toggleHistoryDrawer('${log.key}')">
+                                <i class="fas fa-list"></i> Detay (${changes.length})
+                            </button>
+                            <button type="button" class="btn-report-mini" style="background:#16a34a;" onclick="downloadChangeReportExcel('${log.key}')">
+                                <i class="fas fa-file-excel"></i> Excel Raporu
+                            </button>
+                            <button type="button" class="btn-report-mini" style="background:#2563eb;" onclick="sendReportEmailAuto('${log.key}', null).then(ok => alert(ok ? 'Rapor atekele56@gmail.com adresine gönderildi!' : 'Otomatik gönderim başarısız, Gmail ile Aç deneyin.'))">
+                                <i class="fas fa-envelope"></i> Mail Gönder
+                            </button>
+                            <button type="button" class="btn-report-mini" style="background:#475569;" onclick="copyTextReport('${log.key}')">
+                                <i class="fas fa-copy"></i> Kopyala
+                            </button>
+                        </div>
+                        <div class="history-drawer" id="hdrawer_${log.key}">
+                            ${drawerRows || '<div style="color:#94a3b8;">Değişiklik satırı yok.</div>'}
+                        </div>
+                    </div>`;
+            }).join("");
+
+            container.innerHTML = html;
+        }
 
         function cleanCellText(v, fallback = "") {
             const s = String(v !== undefined && v !== null ? v : fallback).replace(/[\t\r\n]+/g, " ").replace(/\s+/g, " ").trim();
@@ -796,7 +1184,14 @@
                             wheel: existing.wheel || wheel,
                             productType: existing.product_type || productType,
                             diffs,
-                            updateFields
+                            updateFields,
+                            meta: {
+                                oldAna, newAna, anaChanged: applyAnaDepo && newAna !== oldAna,
+                                oldD63, newD63, d63Changed: applyDukkan63 && newD63 !== oldD63,
+                                oldBuy, newBuy, buyChanged: applyBuy && Math.abs(newBuy - oldBuy) > 0.001,
+                                oldSell, newSell, sellChanged: applySell && Math.abs(newSell - oldSell) > 0.001,
+                                oldBarcode, newBarcode, barcodeChanged: applyBarcode && newBarcode !== oldBarcode
+                            }
                         });
                     } else {
                         unchanged.push({
@@ -1066,9 +1461,59 @@
                 }
 
                 setCachedTable("products", cachedProds);
+
+                // 1) Değişiklik raporunu oluştur ve sistemi kasmadan tek özet kayıt olarak kaydet
+                const receiptId = "XLS-" + String(nowTs).slice(-8);
+                const userEmail = (auth && auth.currentUser && auth.currentUser.email)
+                    ? auth.currentUser.email
+                    : (JSON.parse(localStorage.getItem("yam_auth_user") || '{"email":"Sistem"}').email || "Sistem");
+                const reportRecord = buildDetailedReportObject(receiptId, nowTs, userEmail, upd, crt);
+                lastCompletedReport = reportRecord;
+
+                try {
+                    await push(ref(db, 'excel_logs'), reportRecord);
+                    await push(ref(db, 'deleted_products'), {
+                        receiptId: receiptId,
+                        type: "Excel Toplu Güncelleme",
+                        user: userEmail,
+                        date: nowTs,
+                        updatedCount: upd.length,
+                        createdCount: crt.length,
+                        qty: total,
+                        description: `${upd.length} ürün güncellendi, ${crt.length} yeni ürün eklendi.`,
+                        excelChanges: reportRecord.changes.map(ch => ({
+                            mode: ch.mode,
+                            name: ch.name,
+                            summary: ch.summary
+                        }))
+                    });
+                } catch (logErr) {
+                    console.warn("Excel log kayıt uyarısı:", logErr);
+                }
+
                 progText.innerHTML = `<i class="fas fa-check-circle" style="color:var(--success);"></i> Tamamlandı: ${completed} / ${total}`;
                 resBanner.style.display = 'block';
-                resBanner.innerHTML = `✅ İşlem Başarıyla Tamamlandı!<br>Güncellenen: <b>${upd.length}</b> • Yeni Eklenen: <b>${crt.length}</b>`;
+                resBanner.innerHTML = `
+                    <div>✅ İşlem Başarıyla Tamamlandı! (Fiş: <b>#${receiptId}</b>)<br>Güncellenen: <b>${upd.length}</b> • Yeni Eklenen: <b>${crt.length}</b></div>
+                    <div id="mailStatusBox" class="mail-status-box"></div>
+                    <div class="report-quick-actions">
+                        <button type="button" class="btn-report-mini" style="background:#16a34a;" onclick="downloadChangeReportExcel()">
+                            <i class="fas fa-file-excel"></i> Değişiklik Raporu (.xlsx)
+                        </button>
+                        <button type="button" class="btn-report-mini" style="background:#2563eb;" onclick="sendReportEmailAuto(null, 'mailStatusBox')">
+                            <i class="fas fa-envelope"></i> Maili Tekrar Gönder
+                        </button>
+                        <button type="button" class="btn-report-mini" style="background:#ea580c;" onclick="openMailtoReport()">
+                            <i class="fas fa-paper-plane"></i> Gmail'de Aç
+                        </button>
+                        <button type="button" class="btn-report-mini" style="background:#475569;" onclick="copyTextReport()">
+                            <i class="fas fa-copy"></i> Raporu Kopyala
+                        </button>
+                    </div>
+                `;
+
+                // 2) atekele56@gmail.com adresine otomatik değişiklik raporu maili gönder
+                sendReportEmailAuto(reportRecord, 'mailStatusBox');
 
                 confirmBtn.style.display = 'none';
                 cancelBtn.disabled = false;
