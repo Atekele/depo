@@ -837,13 +837,20 @@
 
                 let bikeVariantBreakdown = "";
                 if (item.isBikeGroup && item.variants.length > 0) {
+                    const fmtVariant = (v, count) => {
+                        const fClean = cleanCritText(v.frame);
+                        const hasFrame = fClean && fClean !== "-";
+                        return hasFrame
+                            ? `${v.color} <span class="spec-tag">${fClean}</span> (${count})`
+                            : `${v.color} (${count})`;
+                    };
                     const activeVars = item.variants.filter(v => v.qty > 0);
                     if (activeVars.length > 0) {
-                        const vText = activeVars.map(v => `${v.color} (${v.qty})`).join(", ");
-                        bikeVariantBreakdown = `<div class="crit-variants-note"><b>Kalan Renkler:</b> ${vText}</div>`;
+                        const vText = activeVars.map(v => fmtVariant(v, v.qty)).join(", ");
+                        bikeVariantBreakdown = `<div class="crit-variants-note"><b>Kalan Renk / Kadro:</b> ${vText}</div>`;
                     } else if (critLocation === 'dukkan63' && item.anaTotal > 0) {
-                        const depVars = item.variants.filter(v => v.anaQty > 0).slice(0, 4).map(v => `${v.color} (${v.anaQty})`).join(", ");
-                        bikeVariantBreakdown = `<div class="crit-variants-note"><b>Ana Depoda Mevcut Renkler:</b> ${depVars}</div>`;
+                        const depVars = item.variants.filter(v => v.anaQty > 0).map(v => fmtVariant(v, v.anaQty)).join(", ");
+                        bikeVariantBreakdown = `<div class="crit-variants-note"><b>Ana Depoda Mevcut Renk / Kadro:</b> ${depVars}</div>`;
                     }
                 }
 
