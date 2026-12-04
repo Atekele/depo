@@ -47,6 +47,7 @@
         .bg-tahsilat { border-left-color: var(--info) !important; }
         .bg-odeme { border-left-color: #16a085 !important; }
         .bg-excel { border-left-color: var(--teal) !important; }
+        .bg-fiyat { border-left-color: #7c3aed !important; }
         
         .badge { display: inline-block; padding: 4px 11px; border-radius: 20px; font-size: 10px; font-weight: 800; color: white; margin-top: 8px; text-transform: uppercase; }
         .log-header { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 9px; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -138,6 +139,7 @@
                 <button class="chip-btn" data-type="Depo" onclick="window.setLogTypeFilter('Depo', this)">Depo Hareketleri</button>
                 <button class="chip-btn" data-type="Dukkan63" onclick="window.setLogTypeFilter('Dukkan63', this)">Dükkan 63</button>
                 <button class="chip-btn" data-type="Excel" onclick="window.setLogTypeFilter('Excel', this)">Excel Güncelleme</button>
+                <button class="chip-btn" data-type="Fiyat" onclick="window.setLogTypeFilter('Fiyat', this)">Toplu Fiyat</button>
                 <button class="chip-btn" data-type="Iptal" onclick="window.setLogTypeFilter('Iptal', this)">İptaller</button>
             </div>
 
@@ -374,12 +376,14 @@
                 let rawType = item.type || item.actionType || "İşlem";
                 const isCommercial = (rawType === "Satış" || rawType === "Alış" || rawType === "Tahsilat" || rawType === "Ödeme");
                 const isExcelLog = rawType.toLowerCase().includes("excel");
+                const isPriceLog = rawType.toLowerCase().includes("fiyat");
                 const groupId = item.receiptId ? item.receiptId : (`SINGLE_${child.key}`);
 
                 if (!groupsMap.has(groupId)) {
                     let badgeClass = "yeni";
                     const lowType = rawType.toLowerCase();
                     if (isExcelLog) badgeClass = "excel";
+                    else if (isPriceLog) badgeClass = "fiyat";
                     else if (lowType.includes("giriş")) badgeClass = "depogiris";
                     else if (lowType.includes("çıkış")) badgeClass = "depocikis";
                     else if (lowType.includes("silme")) badgeClass = "silme";
@@ -397,6 +401,7 @@
                         receiptNo: item.receiptId || (isCommercial ? `FIS-${String(item.date || '').slice(-6)}` : null),
                         isCommercial: isCommercial,
                         isExcelLog: isExcelLog,
+                        isPriceLog: isPriceLog,
                         rawType: rawType,
                         warehouse: item.warehouse || "",
                         badgeClass: badgeClass,
@@ -470,12 +475,13 @@
                 if (activeTypeFilter === 'Satış') typeMatch = (g.rawType === 'Satış');
                 else if (activeTypeFilter === 'Alış') typeMatch = (g.rawType === 'Alış');
                 else if (activeTypeFilter === 'Nakit') typeMatch = (g.rawType === 'Tahsilat' || g.rawType === 'Ödeme');
-                else if (activeTypeFilter === 'Depo') typeMatch = (!g.isCommercial && !g.isExcelLog);
+                else if (activeTypeFilter === 'Depo') typeMatch = (!g.isCommercial && !g.isExcelLog && !g.isPriceLog);
                 else if (activeTypeFilter === 'Dukkan63') {
                     const lowTxt = `${g.rawType} ${g.warehouse} ${g.cariName}`.toLocaleLowerCase('tr-TR');
                     typeMatch = lowTxt.includes('dükkan 63') || lowTxt.includes('dukkan 63');
                 }
                 else if (activeTypeFilter === 'Excel') typeMatch = g.isExcelLog;
+                else if (activeTypeFilter === 'Fiyat') typeMatch = g.isPriceLog;
                 else if (activeTypeFilter === 'Iptal') typeMatch = g.isVoided;
 
                 if (!typeMatch) return false;
@@ -532,7 +538,7 @@
                 const isExpanded = expandedLogIds.has(g.groupId);
                 const dateText = g.timestamp ? new Date(g.timestamp).toLocaleString('tr-TR') : 'Tarih yok';
 
-                if (g.isExcelLog) {
+                if (g.isExcelLog || g.isPriceLog) {
                     const changes = g.excelChanges || [];
                     const rowsHtml = isExpanded
                         ? (changes.length ? changes.map(ch => `
@@ -544,6 +550,13 @@
                                 <span class="mini-spec" style="background:${ch.mode === 'create' ? '#dcfce7;color:#15803d' : '#dbeafe;color:#1d4ed8'}; white-space:nowrap;">${ch.mode === 'create' ? 'YENİ' : 'GÜNCEL'}</span>
                             </div>`).join("") : '<div style="font-size:12px; color:#888;">Detay kaydı yok.</div>')
                         : '';
+
+                    const accentColor = g.isPriceLog ? '#7c3aed' : 'var(--teal)';
+                    const iconCls = g.isPriceLog ? 'fa-tags' : 'fa-file-excel';
+                    const cardTitle = g.isPriceLog ? 'Toplu Fiyat Güncelleme' : 'Excel Toplu Güncelleme';
+                    const subSummary = g.isPriceLog
+                        ? `Fiyatı Güncellenen: <b>${g.updatedCount || changes.length} Ürün</b>`
+                        : `Güncellenen: <b>${g.updatedCount}</b> • Yeni Eklenen: <b>${g.createdCount}</b>`;
 
                     htmlParts.push(`
                         <div class="log-card clickable ${cardStyle} ${isExpanded ? 'expanded' : ''}" id="log-card-${g.groupId}" onclick="window.toggleLogDrawer('${g.groupId}')">
@@ -557,15 +570,15 @@
                             <div class="log-body">
                                 <div class="log-summary-row">
                                     <div>
-                                        <strong style="font-size:15px; color:var(--dark);"><i class="fas fa-file-excel" style="color:var(--teal);"></i> Excel Toplu Güncelleme</strong>
+                                        <strong style="font-size:15px; color:var(--dark);"><i class="fas ${iconCls}" style="color:${accentColor};"></i> ${cardTitle}</strong>
                                         <div style="font-size:12px; color:#64748b; margin-top:3px;">
-                                            Güncellenen: <b>${g.updatedCount}</b> • Yeni Eklenen: <b>${g.createdCount}</b>
+                                            ${subSummary}
                                         </div>
                                     </div>
                                     <div class="log-expand-hint">Detaylar <i class="fas fa-chevron-down chevron-icon"></i></div>
                                 </div>
                                 ${noteHtml}
-                                <div class="badge" style="background:var(--teal)">${displayType}</div>
+                                <div class="badge" style="background:${accentColor}">${displayType}</div>
                             </div>
                             <div class="log-items-drawer">
                                 <div style="font-size:10px; font-weight:bold; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Değişen Ürünler (${changes.length}):</div>

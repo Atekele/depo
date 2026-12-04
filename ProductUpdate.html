@@ -120,6 +120,80 @@
         .summary-box span { display: block; font-size: 15px; margin-top: 3px; }
         .cost-val { color: #e67e22; }
         .ciro-val { color: #2ecc71; }
+
+        .btn-bulk-price {
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            color: white; border: none; padding: 8px 12px; border-radius: 9px;
+            font-size: 12px; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+            box-shadow: 0 3px 8px rgba(124,58,237,0.28);
+        }
+        .btn-bulk-price:active { transform: scale(0.96); }
+
+        /* Toplu Zam / İndirim Sihirbazı Modalı */
+        .bp-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85);
+            z-index: 4000; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box;
+        }
+        .bp-modal {
+            background: #f8fafc; width: 100%; max-width: 720px; max-height: 94vh;
+            border-radius: 20px; display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.45); border: 1px solid #e2e8f0;
+        }
+        .bp-header {
+            background: #4c1d95; color: white; padding: 13px 16px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .bp-header h3 { margin: 0; font-size: 15.5px; display: flex; align-items: center; gap: 8px; }
+        .bp-close-btn { background: rgba(255,255,255,0.18); border: none; color: white; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; }
+
+        .bp-config { background: white; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
+        .bp-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+        .bp-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+        .bp-field label { display: block; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 3px; }
+        .bp-field select, .bp-field input {
+            width: 100%; padding: 8px 9px; border: 1px solid #cbd5e1; border-radius: 9px;
+            font-size: 12.5px; font-weight: 700; color: var(--dark); background: #f8fafc; box-sizing: border-box; outline: none;
+        }
+        .bp-field select:focus, .bp-field input:focus { border-color: #7c3aed; background: white; }
+
+        .bp-mode-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .bp-mode-btn {
+            border: 2px solid #e2e8f0; background: #f8fafc; color: #475569;
+            padding: 8px; border-radius: 10px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .bp-mode-btn.active-zam { background: #16a34a; color: white; border-color: #15803d; }
+        .bp-mode-btn.active-ind { background: #dc2626; color: white; border-color: #b91c1c; }
+
+        .bp-summary-bar {
+            background: #f5f3ff; padding: 8px 14px; border-bottom: 1px solid #ddd6fe;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+            font-size: 11.5px; font-weight: 800; color: #5b21b6;
+        }
+        .bp-body { flex: 1; overflow-y: auto; padding: 10px 14px; }
+        .bp-row-card {
+            background: white; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+            border: 1px solid #e2e8f0; border-left: 5px solid #7c3aed;
+            display: flex; align-items: flex-start; gap: 9px;
+        }
+        .bp-row-card.unchecked { opacity: 0.45; background: #f1f5f9; border-left-color: #cbd5e1; }
+        .bp-row-card input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; cursor: pointer; accent-color: #7c3aed; }
+        .bp-diff-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+        .bp-chip { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 7px; display: inline-flex; align-items: center; gap: 4px; }
+        .bp-chip-sell { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .bp-chip-buy { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+        .bp-old { text-decoration: line-through; opacity: 0.65; font-weight: 600; }
+
+        .bp-progress { display: none; background: white; padding: 12px 14px; border-top: 1px solid #e2e8f0; }
+        .bp-prog-track { width: 100%; height: 13px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+        .bp-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #7c3aed, #16a34a); transition: width 0.15s ease; }
+        .bp-result-box { display: none; margin-top: 9px; padding: 10px; border-radius: 10px; background: #f0fdf4; border: 1px solid #86efac; color: #166534; font-size: 12.5px; font-weight: 700; text-align: center; }
+
+        .bp-footer { background: white; padding: 11px 14px; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; }
+        .bp-btn-cancel { flex: 1; padding: 12px; border-radius: 11px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+        .bp-btn-apply { flex: 1.6; padding: 12px; border-radius: 11px; border: none; background: #7c3aed; color: white; font-weight: 800; font-size: 13.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; }
+        .bp-btn-apply:disabled { opacity: 0.45; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -146,9 +220,126 @@
                     <input type="checkbox" id="onlyInStockCheck" onchange="window.applyFilters()">
                     Sadece Stoktakiler
                 </label>
+                <button type="button" class="btn-bulk-price" onclick="window.openBulkPriceModal()">
+                    <i class="fas fa-tags"></i> Toplu Zam / İndirim
+                </button>
             </div>
         </div>
         <div id="productList"></div>
+    </div>
+
+    <!-- TOPLU ZAM / İNDİRİM SİHİRBAZI MODALI -->
+    <div id="bulkPriceModal" class="bp-overlay">
+        <div class="bp-modal">
+            <div class="bp-header">
+                <h3><i class="fas fa-tags"></i> Toplu Fiyat Zam / İndirim Sihirbazı</h3>
+                <button type="button" class="bp-close-btn" id="bpTopCloseBtn" onclick="window.closeBulkPriceModal()">&times;</button>
+            </div>
+
+            <div class="bp-config">
+                <div class="bp-grid-3">
+                    <div class="bp-field">
+                        <label>Kategori</label>
+                        <select id="bpCatFilter" onchange="window.onBpCategoryOrBrandChange()">
+                            <option value="all">Tümü</option>
+                            <option value="Bisiklet">Bisiklet</option>
+                            <option value="Akülü">Akülü</option>
+                            <option value="Scooter">Scooter</option>
+                            <option value="Aksesuar">Diğer / Aksesuar</option>
+                        </select>
+                    </div>
+                    <div class="bp-field">
+                        <label>Marka</label>
+                        <select id="bpBrandFilter" onchange="window.onBpBrandChange()">
+                            <option value="all">Tüm Markalar</option>
+                        </select>
+                    </div>
+                    <div class="bp-field">
+                        <label>Model</label>
+                        <select id="bpModelFilter" onchange="window.recalcBulkPricePreview()">
+                            <option value="all">Tüm Modeller</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bp-mode-bar">
+                    <button type="button" id="bpBtnZam" class="bp-mode-btn active-zam" onclick="window.setBpDirection('zam')">
+                        <i class="fas fa-arrow-up"></i> ZAM YAP (+)
+                    </button>
+                    <button type="button" id="bpBtnInd" class="bp-mode-btn" onclick="window.setBpDirection('indirim')">
+                        <i class="fas fa-arrow-down"></i> İNDİRİM YAP (-)
+                    </button>
+                </div>
+
+                <div class="bp-grid-3">
+                    <div class="bp-field">
+                        <label>Hangi Fiyat?</label>
+                        <select id="bpTargetField" onchange="window.recalcBulkPricePreview()">
+                            <option value="sell">Satış Fiyatı</option>
+                            <option value="buy">Alış Fiyatı</option>
+                            <option value="both">Alış + Satış</option>
+                        </select>
+                    </div>
+                    <div class="bp-field">
+                        <label>Artış / İndirim Türü</label>
+                        <select id="bpAmountType" onchange="window.recalcBulkPricePreview()">
+                            <option value="percent">Yüzde (%)</option>
+                            <option value="fixed">Sabit Tutar (₺)</option>
+                        </select>
+                    </div>
+                    <div class="bp-field">
+                        <label>Miktar (% veya ₺)</label>
+                        <input type="number" id="bpAmountValue" value="10" min="0" step="any" oninput="window.recalcBulkPricePreview()">
+                    </div>
+                </div>
+
+                <div class="bp-grid-2">
+                    <div class="bp-field">
+                        <label>Yuvarlama</label>
+                        <select id="bpRounding" onchange="window.recalcBulkPricePreview()">
+                            <option value="0">Yuvarlama Yok</option>
+                            <option value="10">10 ₺'ye Yuvarla</option>
+                            <option value="50" selected>50 ₺'ye Yuvarla</option>
+                            <option value="100">100 ₺'ye Yuvarla</option>
+                        </select>
+                    </div>
+                    <div class="bp-field" style="display:flex; align-items:flex-end; padding-bottom:4px;">
+                        <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:11.5px; color:#334155; text-transform:none;">
+                            <input type="checkbox" id="bpOnlyInStock" onchange="window.recalcBulkPricePreview()" style="width:16px; height:16px;">
+                            Sadece Stoktakiler
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bp-summary-bar">
+                <span id="bpSummaryText">0 ürün etkilenecek</span>
+                <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                    <input type="checkbox" id="bpSelectAllChk" checked onchange="window.toggleBpAll(this.checked)" style="width:16px; height:16px;">
+                    Tümünü Seç
+                </label>
+            </div>
+
+            <div id="bpPreviewList" class="bp-body"></div>
+
+            <div id="bpProgressSec" class="bp-progress">
+                <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:800; color:var(--dark);">
+                    <span id="bpProgText"><i class="fas fa-sync-alt fa-spin"></i> Güncelleniyor...</span>
+                    <span id="bpProgPct">0%</span>
+                </div>
+                <div class="bp-prog-track"><div id="bpProgFill" class="bp-prog-fill"></div></div>
+                <div id="bpResultBox" class="bp-result-box"></div>
+            </div>
+
+            <div class="bp-footer">
+                <button type="button" class="bp-btn-cancel" id="bpCancelBtn" onclick="window.closeBulkPriceModal()">
+                    <i class="fas fa-times"></i> Vazgeç
+                </button>
+                <button type="button" class="bp-btn-apply" id="bpApplyBtn" onclick="window.executeBulkPriceUpdate()" disabled>
+                    <i class="fas fa-check-circle"></i> Onayla ve Uygula (0)
+                </button>
+            </div>
+        </div>
     </div>
 
     <div class="footer-summary">
@@ -413,6 +604,312 @@
         };
 
         document.getElementById('search').oninput = window.applyFilters;
+
+        // --- TOPLU ZAM / İNDİRİM SİHİRBAZI (ÖN İZLEMELİ + İŞLEM GEÇMİŞİNE KAYITLI) ---
+        let bpDirection = 'zam'; // 'zam' | 'indirim'
+        let bpPreviewRows = [];
+        let bpExcludedKeys = new Set();
+
+        function cleanBpText(s) {
+            return String(s || "").replace(/\s+/g, " ").trim();
+        }
+
+        function calcAdjustedPrice(oldVal, direction, amountType, amountVal, roundStep) {
+            const base = parseFloat(oldVal) || 0;
+            if (base <= 0 && amountType === 'percent') return 0;
+            let raw = base;
+            if (amountType === 'percent') {
+                raw = direction === 'zam' ? base * (1 + amountVal / 100) : base * (1 - amountVal / 100);
+            } else {
+                raw = direction === 'zam' ? base + amountVal : base - amountVal;
+            }
+            if (raw < 0) raw = 0;
+            if (roundStep > 0) {
+                raw = Math.round(raw / roundStep) * roundStep;
+            } else {
+                raw = Math.round(raw * 100) / 100;
+            }
+            return raw;
+        }
+
+        window.openBulkPriceModal = () => {
+            bpExcludedKeys = new Set();
+            document.getElementById('bpProgressSec').style.display = 'none';
+            document.getElementById('bpResultBox').style.display = 'none';
+            document.getElementById('bpProgFill').style.width = '0%';
+            const cancelBtn = document.getElementById('bpCancelBtn');
+            cancelBtn.innerHTML = `<i class="fas fa-times"></i> Vazgeç`;
+            cancelBtn.disabled = false;
+            document.getElementById('bpApplyBtn').style.display = 'flex';
+            window.onBpCategoryOrBrandChange();
+            document.body.style.overflow = "hidden";
+            document.getElementById('bulkPriceModal').style.display = 'flex';
+        };
+
+        window.closeBulkPriceModal = () => {
+            document.body.style.overflow = "";
+            document.getElementById('bulkPriceModal').style.display = 'none';
+        };
+
+        window.setBpDirection = (dir) => {
+            bpDirection = dir === 'indirim' ? 'indirim' : 'zam';
+            document.getElementById('bpBtnZam').className = bpDirection === 'zam' ? 'bp-mode-btn active-zam' : 'bp-mode-btn';
+            document.getElementById('bpBtnInd').className = bpDirection === 'indirim' ? 'bp-mode-btn active-ind' : 'bp-mode-btn';
+            window.recalcBulkPricePreview();
+        };
+
+        window.onBpCategoryOrBrandChange = () => {
+            const cat = document.getElementById('bpCatFilter').value;
+            const brandSel = document.getElementById('bpBrandFilter');
+            const prevBrand = brandSel.value;
+            const brands = new Set();
+            allProducts.forEach(p => {
+                const pCat = p.product_type || "Bisiklet";
+                if (cat === 'all' || pCat === cat) {
+                    const b = cleanBpText(p.brand);
+                    if (b) brands.add(b);
+                }
+            });
+            const sortedBrands = [...brands].sort((a, b) => a.localeCompare(b, 'tr'));
+            brandSel.innerHTML = `<option value="all">Tüm Markalar</option>` + sortedBrands.map(b => `<option value="${escapeAttr(b)}">${b}</option>`).join("");
+            if (sortedBrands.includes(prevBrand)) brandSel.value = prevBrand;
+            window.onBpBrandChange();
+        };
+
+        window.onBpBrandChange = () => {
+            const cat = document.getElementById('bpCatFilter').value;
+            const brand = document.getElementById('bpBrandFilter').value;
+            const modelSel = document.getElementById('bpModelFilter');
+            const prevModel = modelSel.value;
+            const models = new Set();
+            allProducts.forEach(p => {
+                const pCat = p.product_type || "Bisiklet";
+                if (cat !== 'all' && pCat !== cat) return;
+                if (brand !== 'all' && cleanBpText(p.brand) !== brand) return;
+                const m = cleanBpText(p.model);
+                if (m) models.add(m);
+            });
+            const sortedModels = [...models].sort((a, b) => a.localeCompare(b, 'tr', { numeric: true }));
+            modelSel.innerHTML = `<option value="all">Tüm Modeller</option>` + sortedModels.map(m => `<option value="${escapeAttr(m)}">${m}</option>`).join("");
+            if (sortedModels.includes(prevModel)) modelSel.value = prevModel;
+            window.recalcBulkPricePreview();
+        };
+
+        window.recalcBulkPricePreview = () => {
+            const cat = document.getElementById('bpCatFilter').value;
+            const brand = document.getElementById('bpBrandFilter').value;
+            const model = document.getElementById('bpModelFilter').value;
+            const targetField = document.getElementById('bpTargetField').value; // sell | buy | both
+            const amountType = document.getElementById('bpAmountType').value; // percent | fixed
+            const amountVal = parseFloat(document.getElementById('bpAmountValue').value) || 0;
+            const roundStep = parseInt(document.getElementById('bpRounding').value) || 0;
+            const onlyStock = document.getElementById('bpOnlyInStock').checked;
+
+            bpPreviewRows = [];
+            if (amountVal > 0) {
+                allProducts.forEach(p => {
+                    const pCat = p.product_type || "Bisiklet";
+                    if (cat !== 'all' && pCat !== cat) return;
+                    if (brand !== 'all' && cleanBpText(p.brand) !== brand) return;
+                    if (model !== 'all' && cleanBpText(p.model) !== model) return;
+                    if (onlyStock && ((parseInt(p.stock) || 0) <= 0 && (parseInt(p.stock_dukkan63) || 0) <= 0)) return;
+
+                    const oldSell = parseFloat(p.sell_price) || 0;
+                    const oldBuy = parseFloat(p.buy_price) || 0;
+                    const newSell = (targetField === 'sell' || targetField === 'both')
+                        ? calcAdjustedPrice(oldSell, bpDirection, amountType, amountVal, roundStep)
+                        : oldSell;
+                    const newBuy = (targetField === 'buy' || targetField === 'both')
+                        ? calcAdjustedPrice(oldBuy, bpDirection, amountType, amountVal, roundStep)
+                        : oldBuy;
+
+                    const sellChanged = Math.abs(newSell - oldSell) > 0.001;
+                    const buyChanged = Math.abs(newBuy - oldBuy) > 0.001;
+                    if (!sellChanged && !buyChanged) return;
+
+                    bpPreviewRows.push({
+                        key: p.key,
+                        brand: cleanBpText(p.brand),
+                        model: cleanBpText(p.model),
+                        color: cleanBpText(p.color || '-'),
+                        frame: cleanBpText(p.frame || '-'),
+                        wheel: cleanBpText(p.wheel || '-'),
+                        oldSell, newSell, sellChanged,
+                        oldBuy, newBuy, buyChanged
+                    });
+                });
+            }
+
+            bpPreviewRows.sort((a, b) => `${a.brand} ${a.model}`.localeCompare(`${b.brand} ${b.model}`, 'tr'));
+            renderBpPreviewList();
+        };
+
+        function updateBpApplyButton() {
+            const selected = bpPreviewRows.filter(r => !bpExcludedKeys.has(r.key));
+            const btn = document.getElementById('bpApplyBtn');
+            btn.disabled = selected.length === 0;
+            btn.innerHTML = `<i class="fas fa-check-circle"></i> Onayla ve Uygula (${selected.length} Ürün)`;
+            document.getElementById('bpSummaryText').innerText = `${selected.length} / ${bpPreviewRows.length} ürün güncellenecek`;
+            const chkAll = document.getElementById('bpSelectAllChk');
+            if (chkAll) chkAll.checked = bpPreviewRows.length > 0 && selected.length === bpPreviewRows.length;
+        }
+
+        window.toggleBpRow = (key, checked) => {
+            if (checked) bpExcludedKeys.delete(key);
+            else bpExcludedKeys.add(key);
+            const card = document.getElementById(`bpcard_${key}`);
+            if (card) card.classList.toggle('unchecked', !checked);
+            updateBpApplyButton();
+        };
+
+        window.toggleBpAll = (checked) => {
+            bpPreviewRows.forEach(r => {
+                if (checked) bpExcludedKeys.delete(r.key);
+                else bpExcludedKeys.add(r.key);
+            });
+            renderBpPreviewList();
+        };
+
+        function renderBpPreviewList() {
+            const listEl = document.getElementById('bpPreviewList');
+            if (!listEl) return;
+            updateBpApplyButton();
+
+            if (bpPreviewRows.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; padding:30px 15px; color:#64748b; font-weight:bold;">
+                    <i class="fas fa-tags" style="font-size:28px; color:#cbd5e1; display:block; margin-bottom:8px;"></i>
+                    Güncellenecek ürün yok. Yukarıdan marka/kategori ve miktar seçin.
+                </div>`;
+                return;
+            }
+
+            listEl.innerHTML = bpPreviewRows.map(r => {
+                const isSel = !bpExcludedKeys.has(r.key);
+                const chips = [];
+                if (r.sellChanged) {
+                    const diff = r.newSell - r.oldSell;
+                    const sign = diff > 0 ? '+' : '';
+                    chips.push(`<span class="bp-chip bp-chip-sell">Satış: <span class="bp-old">${r.oldSell.toLocaleString('tr-TR')} ₺</span> → <b>${r.newSell.toLocaleString('tr-TR')} ₺</b> (${sign}${diff.toLocaleString('tr-TR')} ₺)</span>`);
+                }
+                if (r.buyChanged) {
+                    const diff = r.newBuy - r.oldBuy;
+                    const sign = diff > 0 ? '+' : '';
+                    chips.push(`<span class="bp-chip bp-chip-buy">Alış: <span class="bp-old">${r.oldBuy.toLocaleString('tr-TR')} ₺</span> → <b>${r.newBuy.toLocaleString('tr-TR')} ₺</b> (${sign}${diff.toLocaleString('tr-TR')} ₺)</span>`);
+                }
+                return `
+                    <div class="bp-row-card ${isSel ? '' : 'unchecked'}" id="bpcard_${r.key}">
+                        <input type="checkbox" ${isSel ? 'checked' : ''} onchange="window.toggleBpRow('${r.key}', this.checked)">
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-size:13.5px; font-weight:800; color:var(--dark);">${r.brand} ${r.model}</div>
+                            <div style="font-size:11px; color:#64748b;">${r.color} • Kadro: ${r.frame} • Jant: ${r.wheel}</div>
+                            <div class="bp-diff-chips">${chips.join("")}</div>
+                        </div>
+                    </div>`;
+            }).join("");
+        }
+
+        window.executeBulkPriceUpdate = async () => {
+            const selected = bpPreviewRows.filter(r => !bpExcludedKeys.has(r.key));
+            if (selected.length === 0) return;
+
+            const dirLabel = bpDirection === 'zam' ? 'ZAM' : 'İNDİRİM';
+            const amtVal = parseFloat(document.getElementById('bpAmountValue').value) || 0;
+            const amtType = document.getElementById('bpAmountType').value;
+            const amtLabel = amtType === 'percent' ? `%${amtVal}` : `${amtVal.toLocaleString('tr-TR')} ₺`;
+            if (!confirm(`${selected.length} ürün için ${amtLabel} ${dirLabel} uygulanacak ve İşlem Geçmişine kaydedilecek. Onaylıyor musunuz?`)) return;
+
+            const applyBtn = document.getElementById('bpApplyBtn');
+            const cancelBtn = document.getElementById('bpCancelBtn');
+            const topCloseBtn = document.getElementById('bpTopCloseBtn');
+            const progSec = document.getElementById('bpProgressSec');
+            const progText = document.getElementById('bpProgText');
+            const progPct = document.getElementById('bpProgPct');
+            const progFill = document.getElementById('bpProgFill');
+            const resBox = document.getElementById('bpResultBox');
+
+            applyBtn.disabled = true;
+            cancelBtn.disabled = true;
+            topCloseBtn.disabled = true;
+            progSec.style.display = 'block';
+            resBox.style.display = 'none';
+
+            const nowTs = Date.now();
+            const receiptId = (bpDirection === 'zam' ? 'ZAM-' : 'IND-') + String(nowTs).slice(-8);
+            const email = auth.currentUser ? auth.currentUser.email : (JSON.parse(localStorage.getItem("yam_auth_user") || '{"email":"Sistem"}').email || "Sistem");
+            const cachedProds = getCachedTable("products") || {};
+            const changeSummaryList = [];
+
+            try {
+                let done = 0;
+                for (const r of selected) {
+                    const fields = { lastUpdated: nowTs };
+                    const parts = [];
+                    if (r.sellChanged) {
+                        fields.sell_price = r.newSell;
+                        const d = r.newSell - r.oldSell;
+                        parts.push(`Satış: ${r.oldSell.toLocaleString('tr-TR')} → ${r.newSell.toLocaleString('tr-TR')} ₺ (${d > 0 ? '+' : ''}${d.toLocaleString('tr-TR')} ₺)`);
+                    }
+                    if (r.buyChanged) {
+                        fields.buy_price = r.newBuy;
+                        const d = r.newBuy - r.oldBuy;
+                        parts.push(`Alış: ${r.oldBuy.toLocaleString('tr-TR')} → ${r.newBuy.toLocaleString('tr-TR')} ₺ (${d > 0 ? '+' : ''}${d.toLocaleString('tr-TR')} ₺)`);
+                    }
+
+                    await update(ref(db, `products/${r.key}`), fields);
+                    if (cachedProds[r.key]) cachedProds[r.key] = { ...cachedProds[r.key], ...fields };
+
+                    changeSummaryList.push({
+                        mode: 'update',
+                        name: `${r.brand} ${r.model} (${r.color} | K:${r.frame} | J:${r.wheel})`.trim(),
+                        summary: parts.join(" | ")
+                    });
+
+                    done++;
+                    const pct = Math.round((done / selected.length) * 100);
+                    progText.innerHTML = `<i class="fas fa-sync-alt fa-spin"></i> Güncelleniyor: ${done} / ${selected.length}...`;
+                    progPct.innerText = `${pct}%`;
+                    progFill.style.width = `${pct}%`;
+                }
+
+                setCachedTable("products", cachedProds);
+
+                const catTxt = document.getElementById('bpCatFilter').value === 'all' ? 'Tüm Kategoriler' : document.getElementById('bpCatFilter').value;
+                const brandTxt = document.getElementById('bpBrandFilter').value === 'all' ? 'Tüm Markalar' : document.getElementById('bpBrandFilter').value;
+                const targetTxt = document.getElementById('bpTargetField').value === 'sell' ? 'Satış' : (document.getElementById('bpTargetField').value === 'buy' ? 'Alış' : 'Alış+Satış');
+                const descStr = `${brandTxt} (${catTxt}) • ${targetTxt} ${bpDirection === 'zam' ? '+' : '-'}${amtLabel} ${dirLabel}`;
+
+                // İşlem Geçmişine (Islemler.html) tek 1 kompakt özet fiş olarak kaydet
+                await push(ref(db, 'deleted_products'), {
+                    receiptId,
+                    type: "Toplu Fiyat Güncelleme",
+                    user: email,
+                    date: nowTs,
+                    updatedCount: selected.length,
+                    createdCount: 0,
+                    qty: selected.length,
+                    description: descStr,
+                    excelChanges: changeSummaryList
+                });
+
+                progText.innerHTML = `<i class="fas fa-check-circle" style="color:var(--success);"></i> Tamamlandı: ${done} / ${selected.length}`;
+                resBox.style.display = 'block';
+                resBox.innerHTML = `✅ ${selected.length} ürünün fiyatı güncellendi ve <b>İşlem Geçmişine (#${receiptId})</b> kaydedildi!<br><span style="font-size:11px; font-weight:600;">${descStr}</span>`;
+                applyBtn.style.display = 'none';
+                cancelBtn.disabled = false;
+                topCloseBtn.disabled = false;
+                cancelBtn.innerHTML = `<i class="fas fa-check"></i> Kapat`;
+            } catch (err) {
+                alert("Toplu güncelleme hatası: " + err.message);
+                applyBtn.disabled = false;
+                cancelBtn.disabled = false;
+                topCloseBtn.disabled = false;
+            }
+        };
+
+        // URL'de ?bulkPrice=1 varsa sihirbazı otomatik aç
+        if (new URLSearchParams(window.location.search).get('bulkPrice') === '1') {
+            setTimeout(() => window.openBulkPriceModal(), 400);
+        }
     </script>
 </body>
 </html>

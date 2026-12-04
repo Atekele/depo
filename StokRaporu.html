@@ -66,6 +66,67 @@
         .loc-chip { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; }
         .chip-ana { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
         .chip-d63 { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+
+        .stock-bottom-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 6px; margin-top: 4px; border-top: 1px dashed #e2e8f0; }
+        .btn-critical-open {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white; border: none; padding: 9px 13px; border-radius: 10px;
+            font-size: 12px; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+            box-shadow: 0 3px 8px rgba(220,38,38,0.28);
+        }
+        .btn-critical-open:active { transform: scale(0.96); }
+
+        /* Kritik Stoklar Modalı */
+        .crit-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82);
+            z-index: 4000; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box;
+        }
+        .crit-modal {
+            background: #f8fafc; width: 100%; max-width: 680px; max-height: 92vh;
+            border-radius: 20px; display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4); border: 1px solid #e2e8f0;
+        }
+        .crit-header {
+            background: #991b1b; color: white; padding: 14px 16px;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .crit-header h3 { margin: 0; font-size: 15.5px; display: flex; align-items: center; gap: 8px; }
+        .crit-close-btn { background: rgba(255,255,255,0.18); border: none; color: white; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; }
+        .crit-controls { background: white; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 9px; }
+        .crit-loc-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 10px; }
+        .crit-loc-btn { border: none; padding: 8px 4px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; background: transparent; color: #64748b; }
+        .crit-loc-btn.active { background: var(--primary); color: white; }
+        .crit-loc-btn.active-d63 { background: #7c3aed; color: white; }
+        .crit-loc-btn.active-all { background: var(--dark); color: white; }
+
+        .crit-threshold-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: #f8fafc; padding: 8px 10px; border-radius: 10px; border: 1px solid #e2e8f0; }
+        .crit-num-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--dark); }
+        .crit-num-wrap input[type="number"] { width: 64px; padding: 7px 8px; text-align: center; font-weight: 900; font-size: 14px; border: 2px solid #cbd5e1; border-radius: 8px; }
+        .crit-quick-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+        .crit-q-chip { border: 1px solid #cbd5e1; background: white; color: #334155; padding: 5px 9px; border-radius: 14px; font-size: 11px; font-weight: 800; cursor: pointer; }
+        .crit-q-chip.active { background: #dc2626; color: white; border-color: #dc2626; }
+
+        .crit-filter-row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; }
+        .crit-filter-row select, .crit-filter-row input { padding: 9px 10px; font-size: 12.5px; border-radius: 9px; border: 1px solid #cbd5e1; }
+        .crit-summary-strip { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; font-weight: 800; }
+        .crit-body { flex: 1; overflow-y: auto; padding: 12px 14px; }
+
+        .crit-card {
+            background: white; border-radius: 13px; padding: 12px 13px; margin-bottom: 9px;
+            border: 1px solid #e2e8f0; border-left: 6px solid #16a34a;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+        .crit-card.lvl-red { border-left-color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+        .crit-card.lvl-green { border-left-color: #16a34a; background: #f0fdf4; border-color: #bbf7d0; }
+        .crit-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .crit-card-title { font-size: 14px; font-weight: 800; color: var(--dark); }
+        .crit-card-sub { font-size: 11.5px; color: #475569; margin-top: 3px; font-weight: 600; }
+        .crit-qty-pill { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 900; white-space: nowrap; }
+        .pill-red { background: #dc2626; color: white; }
+        .pill-green { background: #16a34a; color: white; }
+        .crit-meta-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        .crit-variants-note { font-size: 11px; color: #64748b; margin-top: 6px; padding-top: 5px; border-top: 1px dashed #cbd5e1; line-height: 1.45; }
     </style>
 </head>
 <body>
@@ -143,10 +204,15 @@
                 </div>
             </div>
 
-            <label class="switch-group">
-                <input type="checkbox" id="onlyInStock" checked> 
-                Sadece Stoktakileri Göster
-            </label>
+            <div class="stock-bottom-row">
+                <label class="switch-group" style="padding:0;">
+                    <input type="checkbox" id="onlyInStock" checked> 
+                    Sadece Stoktakileri Göster
+                </label>
+                <button type="button" class="btn-critical-open" onclick="window.openCriticalModal()">
+                    <i class="fas fa-exclamation-triangle"></i> Kritik Stoklar
+                </button>
+            </div>
         </div>
 
         <div class="stat-grid">
@@ -170,6 +236,59 @@
     <div id="mobileImageModal" class="mobile-modal" onclick="this.style.display='none'">
         <span class="mobile-modal-close">&times;</span>
         <img class="mobile-modal-content" id="mobileModalImg">
+    </div>
+
+    <!-- KRİTİK STOKLAR MODALI -->
+    <div id="criticalStockModal" class="crit-overlay">
+        <div class="crit-modal">
+            <div class="crit-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Kritik & Azalan Stoklar</h3>
+                <button type="button" class="crit-close-btn" onclick="window.closeCriticalModal()">&times;</button>
+            </div>
+
+            <div class="crit-controls">
+                <div class="crit-loc-row">
+                    <button type="button" id="critLocAna" class="crit-loc-btn active" onclick="window.setCriticalLocation('anadepo')"><i class="fas fa-warehouse"></i> Ana Depo</button>
+                    <button type="button" id="critLocD63" class="crit-loc-btn" onclick="window.setCriticalLocation('dukkan63')"><i class="fas fa-store"></i> Dükkan 63</button>
+                    <button type="button" id="critLocAll" class="crit-loc-btn" onclick="window.setCriticalLocation('toplam')"><i class="fas fa-layer-group"></i> Toplam</button>
+                </div>
+
+                <div class="crit-threshold-row">
+                    <div class="crit-num-wrap">
+                        <span>Stok ≤</span>
+                        <input type="number" id="critThresholdInp" value="5" min="0" max="999" oninput="window.renderCriticalList()">
+                        <span>Adet</span>
+                    </div>
+                    <div class="crit-quick-chips">
+                        <button type="button" class="crit-q-chip" onclick="window.setCritThreshold(1)">≤ 1</button>
+                        <button type="button" class="crit-q-chip" onclick="window.setCritThreshold(3)">≤ 3</button>
+                        <button type="button" class="crit-q-chip active" onclick="window.setCritThreshold(5)">≤ 5</button>
+                        <button type="button" class="crit-q-chip" onclick="window.setCritThreshold(10)">≤ 10</button>
+                    </div>
+                </div>
+
+                <div class="crit-filter-row">
+                    <select id="critCatFilter" onchange="window.renderCriticalList()">
+                        <option value="all">Tüm Kategoriler</option>
+                        <option value="Bisiklet">Bisikletler (Model Bazlı)</option>
+                        <option value="Akülü">Akülü (Renk Bazlı)</option>
+                        <option value="Scooter">Scooter (Renk Bazlı)</option>
+                        <option value="Aksesuar">Diğer / Aksesuar (Renk Bazlı)</option>
+                    </select>
+                    <input type="text" id="critSearchInp" placeholder="Marka, model veya renk ara..." oninput="window.renderCriticalList()">
+                </div>
+
+                <div class="crit-summary-strip">
+                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:#334155;">
+                        <input type="checkbox" id="critIncludeZero" checked onchange="window.renderCriticalList()" style="width:16px; height:16px;">
+                        0 (Tükenenler) Dahil
+                    </label>
+                    <span id="critSummaryCounts" style="color:#475569;"></span>
+                </div>
+            </div>
+
+            <div id="critListContainer" class="crit-body"></div>
+        </div>
     </div>
 
     <script type="module">
@@ -545,6 +664,209 @@
         document.getElementById('wheelFilter').onchange = calculateReport;
         document.getElementById('onlyInStock').onchange = calculateReport;
         document.getElementById('mobileReportSearch').oninput = calculateReport;
+
+        // --- KRİTİK STOKLAR MODALI (Bisiklet: Model Bazlı | Akülü/Scooter/Diğer: Renk Bazlı) ---
+        let critLocation = 'anadepo';
+
+        function cleanCritText(s) {
+            return String(s || "").replace(/\s+/g, " ").trim();
+        }
+
+        function getQtyForLoc(p, loc) {
+            const ana = parseInt(p.stock) || 0;
+            const d63 = parseInt(p.stock_dukkan63) || 0;
+            if (loc === 'dukkan63') return d63;
+            if (loc === 'toplam') return ana + d63;
+            return ana;
+        }
+
+        window.openCriticalModal = () => {
+            critLocation = selectedLocation;
+            updateCritLocButtons();
+            document.body.style.overflow = "hidden";
+            document.getElementById('criticalStockModal').style.display = 'flex';
+            window.renderCriticalList();
+        };
+
+        window.closeCriticalModal = () => {
+            document.body.style.overflow = "";
+            document.getElementById('criticalStockModal').style.display = 'none';
+        };
+
+        function updateCritLocButtons() {
+            document.getElementById('critLocAna').className = critLocation === 'anadepo' ? 'crit-loc-btn active' : 'crit-loc-btn';
+            document.getElementById('critLocD63').className = critLocation === 'dukkan63' ? 'crit-loc-btn active-d63' : 'crit-loc-btn';
+            document.getElementById('critLocAll').className = critLocation === 'toplam' ? 'crit-loc-btn active-all' : 'crit-loc-btn';
+        }
+
+        window.setCriticalLocation = (loc) => {
+            critLocation = loc;
+            updateCritLocButtons();
+            window.renderCriticalList();
+        };
+
+        window.setCritThreshold = (num) => {
+            document.getElementById('critThresholdInp').value = num;
+            document.querySelectorAll('.crit-q-chip').forEach(ch => {
+                ch.classList.toggle('active', ch.innerText.trim() === `≤ ${num}`);
+            });
+            window.renderCriticalList();
+        };
+
+        window.renderCriticalList = () => {
+            const container = document.getElementById('critListContainer');
+            const summaryEl = document.getElementById('critSummaryCounts');
+            if (!container) return;
+
+            const thresholdRaw = parseInt(document.getElementById('critThresholdInp').value);
+            const threshold = isNaN(thresholdRaw) ? 5 : Math.max(0, thresholdRaw);
+            const includeZero = document.getElementById('critIncludeZero').checked;
+            const catFilter = document.getElementById('critCatFilter').value;
+            const q = cleanCritText(document.getElementById('critSearchInp').value).toLocaleLowerCase('tr-TR');
+
+            document.querySelectorAll('.crit-q-chip').forEach(ch => {
+                ch.classList.toggle('active', ch.innerText.trim() === `≤ ${threshold}`);
+            });
+
+            // 1) Bisikletler: Marka + Model bazlı grupla (renk farketmeksizin toplam stok)
+            // 2) Akülü, Scooter, Aksesuar: Renk önemli olduğu için ürün + renk (varyant) bazlı tut
+            const bikeModelMap = new Map();
+            const nonBikeItems = [];
+
+            rawProducts.forEach(p => {
+                const pType = cleanCritText(p.product_type || "Bisiklet");
+                if (catFilter !== 'all' && pType !== catFilter) return;
+
+                const brand = cleanCritText(p.brand || "");
+                const model = cleanCritText(p.model || "");
+                const color = cleanCritText(p.color || "-");
+                const anaQty = parseInt(p.stock) || 0;
+                const d63Qty = parseInt(p.stock_dukkan63) || 0;
+                const locQty = getQtyForLoc(p, critLocation);
+                const txScore = productTxScore[p.key] || 0;
+
+                if (pType === "Bisiklet") {
+                    const mKey = `${brand.toLocaleLowerCase('tr-TR')}__${model.toLocaleLowerCase('tr-TR')}`;
+                    if (!bikeModelMap.has(mKey)) {
+                        bikeModelMap.set(mKey, {
+                            isBikeGroup: true,
+                            productType: "Bisiklet",
+                            brand,
+                            model,
+                            colorLabel: "Tüm Renkler Toplamı",
+                            qty: 0,
+                            anaTotal: 0,
+                            d63Total: 0,
+                            txScore: 0,
+                            variants: []
+                        });
+                    }
+                    const grp = bikeModelMap.get(mKey);
+                    grp.qty += locQty;
+                    grp.anaTotal += anaQty;
+                    grp.d63Total += d63Qty;
+                    grp.txScore += txScore;
+                    grp.variants.push({ color, frame: p.frame || '-', wheel: p.wheel || '-', qty: locQty, anaQty, d63Qty });
+                } else {
+                    nonBikeItems.push({
+                        isBikeGroup: false,
+                        productType: pType,
+                        brand,
+                        model,
+                        colorLabel: color,
+                        volt: p.volt || "",
+                        ageGroup: p.ageGroup || "",
+                        qty: locQty,
+                        anaTotal: anaQty,
+                        d63Total: d63Qty,
+                        txScore
+                    });
+                }
+            });
+
+            let combined = [...Array.from(bikeModelMap.values()), ...nonBikeItems];
+
+            combined = combined.filter(item => {
+                if (item.qty > threshold) return false;
+                if (!includeZero && item.qty <= 0) return false;
+                if (q) {
+                    const txt = `${item.brand} ${item.model} ${item.colorLabel} ${item.productType}`.toLocaleLowerCase('tr-TR');
+                    if (!txt.includes(q)) return false;
+                }
+                return true;
+            });
+
+            // Önce en az kalanlar (0 -> 1 -> 2...), eşitse en çok satanlar (txScore) en üstte!
+            combined.sort((a, b) => {
+                if (a.qty !== b.qty) return a.qty - b.qty;
+                if (b.txScore !== a.txScore) return b.txScore - a.txScore;
+                return `${a.brand} ${a.model}`.localeCompare(`${b.brand} ${b.model}`, 'tr');
+            });
+
+            const redCount = combined.filter(x => x.qty <= 1).length;
+            const greenCount = combined.filter(x => x.qty > 1).length;
+            if (summaryEl) {
+                summaryEl.innerHTML = `<span style="color:#dc2626;">🔴 ${redCount} Kritik (≤1)</span> • <span style="color:#16a34a;">🟢 ${greenCount} Azalan (2–${threshold})</span>`;
+            }
+
+            if (combined.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:35px 15px; color:#64748b; font-weight:bold;">
+                    <i class="fas fa-check-circle" style="font-size:32px; color:#16a34a; display:block; margin-bottom:8px;"></i>
+                    Bu kriterde kritik stok bulunmuyor!
+                </div>`;
+                return;
+            }
+
+            const htmlParts = combined.map(item => {
+                const isRed = item.qty <= 1;
+                const cardCls = isRed ? 'lvl-red' : 'lvl-green';
+                const pillCls = isRed ? 'pill-red' : 'pill-green';
+                const qtyLabel = item.qty <= 0 ? '0 (TÜKENDİ)' : `${item.qty} Adet`;
+
+                const modeBadge = item.isBikeGroup
+                    ? `<span class="loc-chip" style="background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe;">Bisiklet • Model Toplamı (${item.variants.length} varyant)</span>`
+                    : `<span class="loc-chip" style="background:#fef3c7; color:#b45309; border:1px solid #fde68a;">${item.productType} • Renk: ${item.colorLabel}</span>`;
+
+                const replenishBadge = (critLocation === 'dukkan63' && item.anaTotal > 0)
+                    ? `<span class="loc-chip chip-ana"><i class="fas fa-truck"></i> Ana Depoda: ${item.anaTotal} Adet Var</span>`
+                    : `<span class="loc-chip chip-ana">Ana Depo: ${item.anaTotal}</span><span class="loc-chip chip-d63">Dükkan 63: ${item.d63Total}</span>`;
+
+                const hotBadge = item.txScore > 0
+                    ? `<span class="loc-chip" style="background:#fff7ed; color:#ea580c; border:1px solid #fed7aa;">🔥 ${item.txScore} İşlem</span>`
+                    : '';
+
+                let bikeVariantBreakdown = "";
+                if (item.isBikeGroup && item.variants.length > 0) {
+                    const activeVars = item.variants.filter(v => v.qty > 0);
+                    if (activeVars.length > 0) {
+                        const vText = activeVars.map(v => `${v.color} (${v.qty})`).join(", ");
+                        bikeVariantBreakdown = `<div class="crit-variants-note"><b>Kalan Renkler:</b> ${vText}</div>`;
+                    } else if (critLocation === 'dukkan63' && item.anaTotal > 0) {
+                        const depVars = item.variants.filter(v => v.anaQty > 0).slice(0, 4).map(v => `${v.color} (${v.anaQty})`).join(", ");
+                        bikeVariantBreakdown = `<div class="crit-variants-note"><b>Ana Depoda Mevcut Renkler:</b> ${depVars}</div>`;
+                    }
+                }
+
+                return `
+                    <div class="crit-card ${cardCls}">
+                        <div class="crit-card-top">
+                            <div>
+                                <div class="crit-card-title">${item.brand} ${item.model}</div>
+                                <div class="crit-card-sub">${item.isBikeGroup ? 'Tüm renklerin toplam stoğu' : `Renk: ${item.colorLabel}`}</div>
+                            </div>
+                            <span class="crit-qty-pill ${pillCls}">${qtyLabel}</span>
+                        </div>
+                        <div class="crit-meta-tags">
+                            ${modeBadge}
+                            ${replenishBadge}
+                            ${hotBadge}
+                        </div>
+                        ${bikeVariantBreakdown}
+                    </div>`;
+            });
+
+            container.innerHTML = htmlParts.join("");
+        };
     </script>
 </body>
 </html>
